@@ -3,7 +3,7 @@
 import { createContext, useContext, useState, useEffect } from 'react'
 import { usePathname, useRouter } from 'next/navigation'
 
-type Language = 'no' | 'en'
+type Language = 'no' | 'en' | 'is' | 'sv' | 'da' | 'fi'
 
 interface LanguageContextType {
   language: Language
@@ -17,10 +17,12 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
   const pathname = usePathname()
   const router = useRouter()
   const [language, setLanguageState] = useState<Language>(() => {
-    // Check if we're on /en route
-    if (pathname.startsWith('/en')) {
-      return 'en'
-    }
+    // Check route for language
+    if (pathname.startsWith('/en')) return 'en'
+    if (pathname.startsWith('/is')) return 'is'
+    if (pathname.startsWith('/sv')) return 'sv'
+    if (pathname.startsWith('/da')) return 'da'
+    if (pathname.startsWith('/fi')) return 'fi'
     return 'no'
   })
 
@@ -28,6 +30,14 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
     // Update language based on pathname
     if (pathname.startsWith('/en')) {
       setLanguageState('en')
+    } else if (pathname.startsWith('/is')) {
+      setLanguageState('is')
+    } else if (pathname.startsWith('/sv')) {
+      setLanguageState('sv')
+    } else if (pathname.startsWith('/da')) {
+      setLanguageState('da')
+    } else if (pathname.startsWith('/fi')) {
+      setLanguageState('fi')
     } else {
       setLanguageState('no')
     }
@@ -35,16 +45,23 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
 
   const setLanguage = (lang: Language) => {
     setLanguageState(lang)
-    if (lang === 'en') {
-      router.push('/en')
-    } else {
+    if (lang === 'no') {
       router.push('/')
+    } else {
+      router.push(`/${lang}`)
     }
   }
 
-  const translations = language === 'en' 
-    ? require('../locales/en').translations
-    : require('../locales/no').translations
+  const translations = (() => {
+    switch (language) {
+      case 'en': return require('../locales/en').translations
+      case 'is': return require('../locales/is').translations
+      case 'sv': return require('../locales/sv').translations
+      case 'da': return require('../locales/da').translations
+      case 'fi': return require('../locales/fi').translations
+      default: return require('../locales/no').translations
+    }
+  })()
 
   return (
     <LanguageContext.Provider value={{ language, setLanguage, t: translations }}>
