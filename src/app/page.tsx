@@ -2,7 +2,7 @@
 
 import { useEffect, useState, useRef } from 'react'
 import { DateTime } from 'luxon'
-import confetti from 'canvas-confetti'
+import JSConfetti from 'js-confetti'
 import { getAppState, type AppState } from '@/services/timeEngine'
 import HeroTitle from '@/components/HeroTitle'
 import MessageDisplay from '@/components/MessageDisplay'
@@ -19,8 +19,14 @@ export default function Home() {
   const [isDark, setIsDark] = useState(false)
   const confettiTriggeredRef = useRef<string | null>(null)
   const confettiIntervalRef = useRef<NodeJS.Timeout | null>(null)
+  const jsConfettiRef = useRef<JSConfetti | null>(null)
   
   useEffect(() => {
+    // Initialize JSConfetti instance (only once per page)
+    if (!jsConfettiRef.current) {
+      jsConfettiRef.current = new JSConfetti()
+    }
+    
     // Check system preference on mount
     const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches
     setIsDark(prefersDark)
@@ -69,13 +75,10 @@ export default function Home() {
           // Trigger confetti animation with emojis
           const duration = 5000
           const animationEnd = Date.now() + duration
-          const emojiTexts = ['🍺', '🍾', '🥂', '🍹', '🍻', '🎉']
+          const emojis = ['🍺', '🍾', '🥂', '🍹', '🍻', '🎉']
           
-          // Create emoji shapes using shapeFromText
-          const emojiShapes = emojiTexts.map(emoji => confetti.shapeFromText({ text: emoji }))
-          
-          function randomInRange(min: number, max: number) {
-            return Math.random() * (max - min) + min
+          if (!jsConfettiRef.current) {
+            jsConfettiRef.current = new JSConfetti()
           }
           
           confettiIntervalRef.current = setInterval(function() {
@@ -89,23 +92,16 @@ export default function Home() {
               return
             }
             
-            const particleCount = 50 * (timeLeft / duration)
+            const confettiNumber = Math.floor(30 * (timeLeft / duration))
             
-            // Launch confetti from both sides with emojis
-            confetti({
-              particleCount,
-              spread: 360,
-              origin: { x: randomInRange(0.1, 0.3), y: Math.random() - 0.2 },
-              shapes: emojiShapes,
-              scalar: 2.5,
-            })
-            confetti({
-              particleCount,
-              spread: 360,
-              origin: { x: randomInRange(0.7, 0.9), y: Math.random() - 0.2 },
-              shapes: emojiShapes,
-              scalar: 2.5,
-            })
+            // Launch confetti with emojis
+            if (jsConfettiRef.current) {
+              jsConfettiRef.current.addConfetti({
+                emojis: emojis,
+                emojiSize: 100,
+                confettiNumber: confettiNumber,
+              })
+            }
           }, 250)
         }
       // TEMPORARY: Commented out reset logic for testing
