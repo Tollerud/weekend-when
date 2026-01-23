@@ -4,17 +4,20 @@ import { useEffect, useState, useRef } from 'react'
 import { DateTime } from 'luxon'
 import JSConfetti from 'js-confetti'
 import { getAppState, type AppState } from '@/services/timeEngine'
+import { useLanguage } from '@/contexts/LanguageContext'
 import HeroTitle from '@/components/HeroTitle'
 import MessageDisplay from '@/components/MessageDisplay'
 import FridayCountdown from '@/components/FridayCountdown'
 import Footer from '@/components/Footer'
 import BeerBottlesIcon from '@/components/BeerBottlesIcon'
+import LanguageToggle from '@/components/LanguageToggle'
 
 export default function Home() {
+  const { t } = useLanguage()
   const [state, setState] = useState<AppState>(() => {
     // Initialize with current Oslo time
     const now = DateTime.now().setZone('Europe/Oslo')
-    return getAppState(now)
+    return getAppState(now, t)
   })
   
   const [isDark, setIsDark] = useState(false)
@@ -53,7 +56,7 @@ export default function Home() {
     // Update state every second
     const tick = () => {
       const now = DateTime.now().setZone('Europe/Oslo')
-      const newState = getAppState(now)
+      const newState = getAppState(now, t)
       setState(newState)
       
       // Check if it's Friday between 16:00 and 17:00
@@ -137,7 +140,7 @@ export default function Home() {
         confettiIntervalRef.current = null
       }
     }
-  }, [])
+  }, [t])
   
   return (
     <main className="min-h-screen flex flex-col items-center dark:bg-gray-900 bg-gray-50 transition-colors duration-200">
@@ -150,7 +153,8 @@ export default function Home() {
         <FridayCountdown message={state.fridayMessage} />
       </div>
       
-      <div className="w-full flex justify-end mb-4 px-8">
+      <div className="w-full flex justify-end gap-2 mb-4 px-8">
+        <LanguageToggle />
         <button
           onClick={() => setIsDark(!isDark)}
           className="p-3 rounded-full dark:bg-gray-800 bg-gray-200 dark:text-white text-gray-900 hover:opacity-80 transition-opacity"

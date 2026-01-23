@@ -1,4 +1,9 @@
+'use client'
+
+import { useLanguage } from '@/contexts/LanguageContext'
+
 export default function Footer() {
+  const { t } = useLanguage()
   return (
     <footer className="w-full pt-4 pb-4 border-t dark:border-gray-800 border-gray-200 dark:bg-gray-900 bg-gray-50">
       <div className="max-w-7xl mx-auto px-8 flex flex-col md:flex-row items-center justify-center md:justify-between gap-4 md:gap-0">
@@ -44,11 +49,11 @@ export default function Footer() {
                   textUnderlineOffset: '4px',
                 }}
               >
-                A Tollerud Project
+                {t.footer.tollerudProject}
               </a>
-              .
+              .{' '}
             </span>
-            <span className="md:ml-1">All rights reserved.</span>
+            <span className="md:ml-1">{t.footer.allRightsReserved}</span>
           </p>
         </div>
       </div>
