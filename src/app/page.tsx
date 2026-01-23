@@ -133,14 +133,14 @@ export default function Home() {
   }, [])
   
   return (
-    <main className="min-h-screen flex flex-col items-center p-8 dark:bg-gray-900 bg-gray-50 transition-colors duration-200">
-      <div className="max-w-4xl w-full space-y-8 flex-1 flex flex-col justify-center">
+    <main className="min-h-screen flex flex-col items-center dark:bg-gray-900 bg-gray-50 transition-colors duration-200">
+      <div className="max-w-4xl w-full space-y-8 flex-1 flex flex-col justify-center px-8 pt-8">
         <HeroTitle title={state.heroTitle} />
         <MessageDisplay message={state.message} />
         <FridayCountdown message={state.fridayMessage} />
       </div>
       
-      <div className="w-full flex justify-center mb-4">
+      <div className="w-full flex justify-end mb-4 px-8">
         <button
           onClick={() => setIsDark(!isDark)}
           className="p-3 rounded-full dark:bg-gray-800 bg-gray-200 dark:text-white text-gray-900 hover:opacity-80 transition-opacity"
