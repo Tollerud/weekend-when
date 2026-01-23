@@ -94,6 +94,11 @@ function getHeroTitle(now: DateTime): string {
   const day = now.weekday // 1 = Monday, 7 = Sunday
   const hour = now.hour
   
+  // Night message (00:00-05:59) - show Zzzzz....
+  if (hour >= 0 && hour < 6) {
+    return 'Zzzzz....'
+  }
+  
   // Saturday
   if (day === 6) {
     return 'Hva gjør du her?'
@@ -117,6 +122,11 @@ function getHeroTitle(now: DateTime): string {
   // Thursday 06:00-15:59
   if (day === 4 && hour >= 6 && hour < 16) {
     return 'Veldig nære!'
+  }
+  
+  // Monday-Thursday 16:00-23:59 (when message is "På tide å bevege seg hjemover nå! 😴")
+  if (day >= 1 && day <= 4 && hour >= 16) {
+    return 'Hva gjør du her?'
   }
   
   // Default

@@ -8,7 +8,7 @@ export default function FridayCountdown({ message }: FridayCountdownProps) {
   }
   
   return (
-    <p className="text-lg md:text-xl text-center mt-6 dark:text-gray-300 text-gray-600">
+    <p className="text-lg md:text-xl text-center mt-6 dark:text-gray-500 text-gray-500">
       {message}
     </p>
   )
