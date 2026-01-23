@@ -56,16 +56,16 @@ export default function Home() {
       const newState = getAppState(now)
       setState(newState)
       
-      // Check if it's Friday 16:00 and confetti hasn't been triggered yet
+      // Check if it's Friday between 16:00 and 17:00
       const day = now.weekday // 1 = Monday, 5 = Friday
       const hour = now.hour
       const minute = now.minute
       
-      // Trigger confetti at Friday 16:00 (within the first minute)
-      if (day === 5 && hour === 16 && minute === 0) {
+      // Trigger confetti every 10 seconds on Friday between 16:00 and 17:00
+      if (day === 5 && hour === 16) {
         const fridayKey = now.toFormat('yyyy-MM-dd')
         
-        // Only trigger once per Friday
+        // Start the repeating confetti if not already started for this Friday
         if (confettiTriggeredRef.current !== fridayKey) {
           confettiTriggeredRef.current = fridayKey
           
@@ -75,36 +75,42 @@ export default function Home() {
             confettiIntervalRef.current = null
           }
           
-          // Trigger confetti animation with emojis
-          const duration = 5000
-          const animationEnd = Date.now() + duration
           const emojis = ['🍺', '🍾', '🥂', '🍹', '🍻', '🎉']
           
           if (!jsConfettiRef.current) {
             jsConfettiRef.current = new JSConfetti()
           }
           
+          // Trigger confetti immediately
+          if (jsConfettiRef.current) {
+            jsConfettiRef.current.addConfetti({
+              emojis: emojis,
+            })
+          }
+          
+          // Set up interval to repeat every 10 seconds
           confettiIntervalRef.current = setInterval(function() {
-            const timeLeft = animationEnd - Date.now()
+            const currentTime = DateTime.now().setZone('Europe/Oslo')
+            const currentDay = currentTime.weekday
+            const currentHour = currentTime.hour
             
-            if (timeLeft <= 0) {
+            // Stop if it's no longer Friday 16:00
+            if (currentDay !== 5 || currentHour !== 16) {
               if (confettiIntervalRef.current) {
                 clearInterval(confettiIntervalRef.current)
                 confettiIntervalRef.current = null
               }
+              confettiTriggeredRef.current = null
               return
             }
-            
-            const confettiNumber = Math.floor(30 * (timeLeft / duration))
             
             // Launch confetti with emojis
             if (jsConfettiRef.current) {
               jsConfettiRef.current.addConfetti({
                 emojis: emojis,
-                confettiNumber: confettiNumber,
               })
             }
-          }, 250)
+          }, 10000) // Every 10 seconds
         }
       } else if (day !== 5 || hour !== 16) {
         // Reset the trigger when it's no longer Friday 16:00
