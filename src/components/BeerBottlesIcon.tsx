@@ -1,8 +1,9 @@
 interface BeerBottlesIconProps {
   className?: string
+  style?: React.CSSProperties
 }
 
-export default function BeerBottlesIcon({ className }: BeerBottlesIconProps) {
+export default function BeerBottlesIcon({ className, style }: BeerBottlesIconProps) {
   return (
     <svg
       width="1444"
@@ -12,6 +13,7 @@ export default function BeerBottlesIcon({ className }: BeerBottlesIconProps) {
       xmlns="http://www.w3.org/2000/svg"
       xmlnsXlink="http://www.w3.org/1999/xlink"
       className={className}
+      style={style}
       role="img"
       aria-label="Beer Bottles"
     >
