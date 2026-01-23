@@ -31,24 +31,24 @@ export default function Footer() {
         </div>
         
         {/* Text on the right */}
-        <div className="flex-1 text-center md:text-right md:ml-4 flex flex-col md:block gap-0 md:gap-0">
-          <p className="text-sm dark:text-gray-400 text-gray-600">
-            <a
-              href="https://tollerud.no"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="underline decoration-[#ffff00] decoration-[3px] underline-offset-[4px] hover:opacity-80 transition-opacity"
-              style={{
-                textDecorationThickness: '3px',
-                textUnderlineOffset: '4px',
-              }}
-            >
-              A Tollerud Project
-            </a>
-            .
-          </p>
-          <p className="text-sm dark:text-gray-400 text-gray-600 md:inline">
-            {' '}All rights reserved.
+        <div className="flex-1 text-center md:text-right md:ml-4">
+          <p className="text-sm dark:text-gray-400 text-gray-600 flex flex-col md:flex-row md:inline gap-0">
+            <span>
+              <a
+                href="https://tollerud.no"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="underline decoration-[#ffff00] decoration-[3px] underline-offset-[4px] hover:opacity-80 transition-opacity"
+                style={{
+                  textDecorationThickness: '3px',
+                  textUnderlineOffset: '4px',
+                }}
+              >
+                A Tollerud Project
+              </a>
+              .
+            </span>
+            <span className="md:ml-1">All rights reserved.</span>
           </p>
         </div>
       </div>
