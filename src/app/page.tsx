@@ -1,7 +1,8 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useState, useRef } from 'react'
 import { DateTime } from 'luxon'
+import confetti from 'canvas-confetti'
 import { getAppState, type AppState } from '@/services/timeEngine'
 import HeroTitle from '@/components/HeroTitle'
 import MessageDisplay from '@/components/MessageDisplay'
@@ -16,6 +17,8 @@ export default function Home() {
   })
   
   const [isDark, setIsDark] = useState(false)
+  const confettiTriggeredRef = useRef<string | null>(null)
+  const confettiIntervalRef = useRef<NodeJS.Timeout | null>(null)
   
   useEffect(() => {
     // Check system preference on mount
@@ -45,6 +48,70 @@ export default function Home() {
       const now = DateTime.now().setZone('Europe/Oslo')
       const newState = getAppState(now)
       setState(newState)
+      
+      // Check if it's Friday 16:00 and confetti hasn't been triggered yet
+      const day = now.weekday // 1 = Monday, 5 = Friday
+      const hour = now.hour
+      const minute = now.minute
+      
+      // Trigger confetti at Friday 16:00 (within the first minute)
+      if (day === 5 && hour === 16 && minute === 0) {
+        const fridayKey = now.toFormat('yyyy-MM-dd')
+        
+        // Only trigger once per Friday
+        if (confettiTriggeredRef.current !== fridayKey) {
+          confettiTriggeredRef.current = fridayKey
+          
+          // Clear any existing confetti interval
+          if (confettiIntervalRef.current) {
+            clearInterval(confettiIntervalRef.current)
+            confettiIntervalRef.current = null
+          }
+          
+          // Trigger confetti animation
+          const duration = 5000
+          const animationEnd = Date.now() + duration
+          const defaults = { startVelocity: 30, spread: 360, ticks: 60, zIndex: 0 }
+          
+          function randomInRange(min: number, max: number) {
+            return Math.random() * (max - min) + min
+          }
+          
+          confettiIntervalRef.current = setInterval(function() {
+            const timeLeft = animationEnd - Date.now()
+            
+            if (timeLeft <= 0) {
+              if (confettiIntervalRef.current) {
+                clearInterval(confettiIntervalRef.current)
+                confettiIntervalRef.current = null
+              }
+              return
+            }
+            
+            const particleCount = 50 * (timeLeft / duration)
+            
+            // Launch confetti from both sides
+            confetti({
+              ...defaults,
+              particleCount,
+              origin: { x: randomInRange(0.1, 0.3), y: Math.random() - 0.2 }
+            })
+            confetti({
+              ...defaults,
+              particleCount,
+              origin: { x: randomInRange(0.7, 0.9), y: Math.random() - 0.2 }
+            })
+          }, 250)
+        }
+      } else if (day !== 5 || hour !== 16) {
+        // Reset the trigger when it's no longer Friday 16:00
+        confettiTriggeredRef.current = null
+        // Clean up confetti interval if it exists
+        if (confettiIntervalRef.current) {
+          clearInterval(confettiIntervalRef.current)
+          confettiIntervalRef.current = null
+        }
+      }
     }
     
     // Initial tick
@@ -53,7 +120,14 @@ export default function Home() {
     // Set up interval
     const intervalId = setInterval(tick, 1000)
     
-    return () => clearInterval(intervalId)
+    return () => {
+      clearInterval(intervalId)
+      // Clean up confetti interval on unmount
+      if (confettiIntervalRef.current) {
+        clearInterval(confettiIntervalRef.current)
+        confettiIntervalRef.current = null
+      }
+    }
   }, [])
   
   return (
