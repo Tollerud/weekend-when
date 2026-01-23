@@ -69,14 +69,13 @@ export default function Home() {
           // Trigger confetti animation with emojis
           const duration = 5000
           const animationEnd = Date.now() + duration
-          const emojis = ['🍺', '🍾', '🥂', '🍹', '🍻', '🎉']
+          const emojiTexts = ['🍺', '🍾', '🥂', '🍹', '🍻', '🎉']
+          
+          // Create emoji shapes using shapeFromText
+          const emojiShapes = emojiTexts.map(emoji => confetti.shapeFromText({ text: emoji }))
           
           function randomInRange(min: number, max: number) {
             return Math.random() * (max - min) + min
-          }
-          
-          function randomEmoji() {
-            return emojis[Math.floor(Math.random() * emojis.length)]
           }
           
           confettiIntervalRef.current = setInterval(function() {
@@ -97,15 +96,15 @@ export default function Home() {
               particleCount,
               spread: 360,
               origin: { x: randomInRange(0.1, 0.3), y: Math.random() - 0.2 },
-              emojis: emojis,
-              emojiSize: 50,
+              shapes: emojiShapes,
+              scalar: 2.5,
             })
             confetti({
               particleCount,
               spread: 360,
               origin: { x: randomInRange(0.7, 0.9), y: Math.random() - 0.2 },
-              emojis: emojis,
-              emojiSize: 50,
+              shapes: emojiShapes,
+              scalar: 2.5,
             })
           }, 250)
         }
