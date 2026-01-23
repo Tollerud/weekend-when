@@ -6,6 +6,7 @@ import { getAppState, type AppState } from '@/services/timeEngine'
 import HeroTitle from '@/components/HeroTitle'
 import MessageDisplay from '@/components/MessageDisplay'
 import FridayCountdown from '@/components/FridayCountdown'
+import Footer from '@/components/Footer'
 
 export default function Home() {
   const [state, setState] = useState<AppState>(() => {
@@ -56,16 +57,18 @@ export default function Home() {
   }, [])
   
   return (
-    <main className="min-h-screen flex flex-col items-center justify-center p-8 dark:bg-gray-900 bg-gray-50 transition-colors duration-200">
-      <div className="max-w-4xl w-full space-y-8">
+    <main className="min-h-screen flex flex-col items-center p-8 dark:bg-gray-900 bg-gray-50 transition-colors duration-200">
+      <div className="max-w-4xl w-full space-y-8 flex-1 flex flex-col justify-center">
         <HeroTitle title={state.heroTitle} />
         <MessageDisplay message={state.message} />
         <FridayCountdown message={state.fridayMessage} />
       </div>
       
+      <Footer />
+      
       <button
         onClick={() => setIsDark(!isDark)}
-        className="fixed bottom-8 right-8 p-3 rounded-full dark:bg-gray-800 bg-gray-200 dark:text-white text-gray-900 hover:opacity-80 transition-opacity"
+        className="fixed bottom-8 right-8 p-3 rounded-full dark:bg-gray-800 bg-gray-200 dark:text-white text-gray-900 hover:opacity-80 transition-opacity z-10"
         aria-label="Toggle dark mode"
       >
         {isDark ? '☀️' : '🌙'}
