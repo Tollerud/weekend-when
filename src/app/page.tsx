@@ -136,7 +136,7 @@ export default function Home() {
     <main className="min-h-screen flex flex-col items-center dark:bg-gray-900 bg-gray-50 transition-colors duration-200">
       <div className="max-w-4xl w-full space-y-8 flex-1 flex flex-col justify-center px-8 pt-8">
         <div className="flex justify-center mb-4">
-          <BeerBottlesIcon className="w-24 h-24 md:w-32 md:h-32 text-black dark:text-[#ffff00]" />
+          <BeerBottlesIcon className="w-24 h-24 text-black dark:text-[#ffff00]" style={{ width: '6rem', height: '6rem' }} />
         </div>
         <HeroTitle title={state.heroTitle} />
         <MessageDisplay message={state.message} />
