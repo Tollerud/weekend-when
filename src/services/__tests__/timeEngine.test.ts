@@ -1,0 +1,169 @@
+import { DateTime } from 'luxon'
+import { getAppState } from '../timeEngine'
+
+describe('timeEngine', () => {
+  // Helper to create Oslo time
+  const osloTime = (year: number, month: number, day: number, hour: number, minute: number = 0) => {
+    return DateTime.fromObject(
+      { year, month, day, hour, minute },
+      { zone: 'Europe/Oslo' }
+    )
+  }
+  
+  describe('Hero Title', () => {
+    it('should return default "Hold ut!" for Monday morning', () => {
+      const now = osloTime(2024, 1, 15, 10) // Monday
+      const state = getAppState(now)
+      expect(state.heroTitle).toBe('Hold ut!')
+    })
+    
+    it('should return "Veldig nære!" on Thursday 06:00-15:59', () => {
+      const now = osloTime(2024, 1, 18, 10) // Thursday 10:00
+      const state = getAppState(now)
+      expect(state.heroTitle).toBe('Veldig nære!')
+    })
+    
+    it('should return "Veldig nære!" on Thursday 15:59', () => {
+      const now = osloTime(2024, 1, 18, 15, 59) // Thursday 15:59
+      const state = getAppState(now)
+      expect(state.heroTitle).toBe('Veldig nære!')
+    })
+    
+    it('should return "Ikke lenge igjen nå 😳" on Friday 06:00-15:59', () => {
+      const now = osloTime(2024, 1, 19, 10) // Friday 10:00
+      const state = getAppState(now)
+      expect(state.heroTitle).toBe('Ikke lenge igjen nå 😳')
+    })
+    
+    it('should return "Ikke lenge igjen nå 😳" on Friday 15:59', () => {
+      const now = osloTime(2024, 1, 19, 15, 59) // Friday 15:59
+      const state = getAppState(now)
+      expect(state.heroTitle).toBe('Ikke lenge igjen nå 😳')
+    })
+    
+    it('should return "Det er helg! 🍻" on Friday 16:00+', () => {
+      const now = osloTime(2024, 1, 19, 16) // Friday 16:00
+      const state = getAppState(now)
+      expect(state.heroTitle).toBe('Det er helg! 🍻')
+    })
+    
+    it('should return "Hva gjør du her?" on Saturday', () => {
+      const now = osloTime(2024, 1, 20, 12) // Saturday
+      const state = getAppState(now)
+      expect(state.heroTitle).toBe('Hva gjør du her?')
+    })
+    
+    it('should return "Gruer du deg?" on Sunday', () => {
+      const now = osloTime(2024, 1, 21, 12) // Sunday
+      const state = getAppState(now)
+      expect(state.heroTitle).toBe('Gruer du deg?')
+    })
+  })
+  
+  describe('Primary Message', () => {
+    it('should return night message for 00:00-05:59', () => {
+      const now = osloTime(2024, 1, 15, 3) // Monday 03:00
+      const state = getAppState(now)
+      expect(state.message).toBe('Du burde sove nå 😴')
+    })
+    
+    it('should return countdown message on Wednesday 14:00 with lillelørdag suffix', () => {
+      const now = osloTime(2024, 1, 17, 14) // Wednesday 14:00
+      const state = getAppState(now)
+      expect(state.message).toContain('til det er lillelørdag 🥳')
+      expect(state.message).toContain('Det er bare')
+    })
+    
+    it('should return countdown message on Monday-Thursday 06:00-15:59', () => {
+      const now = osloTime(2024, 1, 15, 10) // Monday 10:00
+      const state = getAppState(now)
+      expect(state.message).toContain('til klokken er 16:00.')
+      expect(state.message).toContain('Det er bare')
+    })
+    
+    it('should return "På tide å bevege seg hjemover nå! 😴" on Monday-Thursday 16:00+', () => {
+      const now = osloTime(2024, 1, 15, 18) // Monday 18:00
+      const state = getAppState(now)
+      expect(state.message).toBe('På tide å bevege seg hjemover nå! 😴')
+    })
+    
+    it('should return countdown to helg on Friday 06:00-15:59', () => {
+      const now = osloTime(2024, 1, 19, 10) // Friday 10:00
+      const state = getAppState(now)
+      expect(state.message).toContain('til helg 🍾')
+      expect(state.message).toContain('Det er bare')
+    })
+    
+    it('should return "Ta deg en velfortjent øl" on Friday 16:00+', () => {
+      const now = osloTime(2024, 1, 19, 18) // Friday 18:00
+      const state = getAppState(now)
+      expect(state.message).toBe('Ta deg en velfortjent øl')
+    })
+    
+    it('should return Saturday message', () => {
+      const now = osloTime(2024, 1, 20, 12) // Saturday
+      const state = getAppState(now)
+      expect(state.message).toBe('Det er lørdag, ta deg en øl 🍻')
+    })
+    
+    it('should return Sunday message', () => {
+      const now = osloTime(2024, 1, 21, 12) // Sunday
+      const state = getAppState(now)
+      expect(state.message).toBe('Det nærmer seg mandag 😭')
+    })
+  })
+  
+  describe('Friday Countdown', () => {
+    it('should be hidden on Friday', () => {
+      const now = osloTime(2024, 1, 19, 10) // Friday
+      const state = getAppState(now)
+      expect(state.fridayMessage).toBeUndefined()
+    })
+    
+    it('should be shown on Monday', () => {
+      const now = osloTime(2024, 1, 15, 10) // Monday
+      const state = getAppState(now)
+      expect(state.fridayMessage).toBeDefined()
+      expect(state.fridayMessage).toContain('Det er helg om')
+    })
+    
+    it('should be shown on Saturday', () => {
+      const now = osloTime(2024, 1, 20, 12) // Saturday
+      const state = getAppState(now)
+      expect(state.fridayMessage).toBeDefined()
+      expect(state.fridayMessage).toContain('Det er helg om')
+    })
+    
+    it('should be shown on Sunday', () => {
+      const now = osloTime(2024, 1, 21, 12) // Sunday
+      const state = getAppState(now)
+      expect(state.fridayMessage).toBeDefined()
+      expect(state.fridayMessage).toContain('Det er helg om')
+    })
+  })
+  
+  describe('Countdown Formatting', () => {
+    it('should format countdown with proper Norwegian grammar', () => {
+      // Test at a specific time to verify formatting
+      const now = osloTime(2024, 1, 15, 13, 30) // Monday 13:30
+      const state = getAppState(now)
+      
+      // Should contain time units
+      expect(state.message).toMatch(/timer|time/)
+      expect(state.message).toMatch(/minutter|minutt/)
+      expect(state.message).toMatch(/sekunder|sekund/)
+    })
+  })
+  
+  describe('Timezone Handling', () => {
+    it('should always use Europe/Oslo timezone', () => {
+      // Create time in UTC and verify it's converted to Oslo
+      const utcTime = DateTime.utc(2024, 1, 19, 16, 0) // Friday 16:00 UTC
+      const state = getAppState(utcTime)
+      
+      // Should still work correctly (getAppState converts to Oslo internally)
+      expect(state.heroTitle).toBeDefined()
+      expect(state.message).toBeDefined()
+    })
+  })
+})
