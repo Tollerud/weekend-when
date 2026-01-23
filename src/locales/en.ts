@@ -1,7 +1,7 @@
 export const translations = {
   heroTitle: {
-    holdOut: 'Hold on!',
-    veryClose: 'Very close!',
+    holdOut: 'Hold out!',
+    veryClose: 'Very Soon!',
     notLongNow: 'Not long now 😳',
     itsWeekend: "It's weekend! 🍻",
     whatAreYouDoing: 'What are you doing here?',
@@ -13,7 +13,7 @@ export const translations = {
     timeToGoHome: "Time to head home now! 😴",
     countdownTo1600: 'until 4:00 PM.',
     countdownToLillelørdag: 'until little Saturday 🥳',
-    countdownToHelg: 'until weekend 🍾',
+    countdownToHelg: "until it's weekend 🍾",
     itsJust: "It's only",
     saturdayBeer: "It's Saturday, have a beer 🍻",
     approachingMonday: 'Monday is approaching 😭',
