@@ -66,13 +66,17 @@ export default function Home() {
             confettiIntervalRef.current = null
           }
           
-          // Trigger confetti animation
+          // Trigger confetti animation with emojis
           const duration = 5000
           const animationEnd = Date.now() + duration
-          const defaults = { startVelocity: 30, spread: 360, ticks: 60, zIndex: 0 }
+          const emojis = ['🍺', '🍾', '🥂', '🍹', '🍻', '🎉']
           
           function randomInRange(min: number, max: number) {
             return Math.random() * (max - min) + min
+          }
+          
+          function randomEmoji() {
+            return emojis[Math.floor(Math.random() * emojis.length)]
           }
           
           confettiIntervalRef.current = setInterval(function() {
@@ -88,16 +92,20 @@ export default function Home() {
             
             const particleCount = 50 * (timeLeft / duration)
             
-            // Launch confetti from both sides
+            // Launch confetti from both sides with emojis
             confetti({
-              ...defaults,
               particleCount,
-              origin: { x: randomInRange(0.1, 0.3), y: Math.random() - 0.2 }
+              spread: 360,
+              origin: { x: randomInRange(0.1, 0.3), y: Math.random() - 0.2 },
+              emojis: emojis,
+              emojiSize: 50,
             })
             confetti({
-              ...defaults,
               particleCount,
-              origin: { x: randomInRange(0.7, 0.9), y: Math.random() - 0.2 }
+              spread: 360,
+              origin: { x: randomInRange(0.7, 0.9), y: Math.random() - 0.2 },
+              emojis: emojis,
+              emojiSize: 50,
             })
           }, 250)
         }
