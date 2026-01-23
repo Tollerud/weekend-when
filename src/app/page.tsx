@@ -54,13 +54,11 @@ export default function Home() {
       const hour = now.hour
       const minute = now.minute
       
-      // Trigger confetti at Friday 16:00 (within the first minute)
-      if (day === 5 && hour === 16 && minute === 0) {
-        const fridayKey = now.toFormat('yyyy-MM-dd')
-        
-        // Only trigger once per Friday
-        if (confettiTriggeredRef.current !== fridayKey) {
-          confettiTriggeredRef.current = fridayKey
+      // TEMPORARY: Trigger confetti immediately for testing
+      // TODO: Change back to: if (day === 5 && hour === 16 && minute === 0)
+      const testKey = 'test-confetti'
+      if (confettiTriggeredRef.current !== testKey) {
+          confettiTriggeredRef.current = testKey
           
           // Clear any existing confetti interval
           if (confettiIntervalRef.current) {
@@ -103,15 +101,16 @@ export default function Home() {
             })
           }, 250)
         }
-      } else if (day !== 5 || hour !== 16) {
-        // Reset the trigger when it's no longer Friday 16:00
-        confettiTriggeredRef.current = null
-        // Clean up confetti interval if it exists
-        if (confettiIntervalRef.current) {
-          clearInterval(confettiIntervalRef.current)
-          confettiIntervalRef.current = null
-        }
-      }
+      // TEMPORARY: Commented out reset logic for testing
+      // } else if (day !== 5 || hour !== 16) {
+      //   // Reset the trigger when it's no longer Friday 16:00
+      //   confettiTriggeredRef.current = null
+      //   // Clean up confetti interval if it exists
+      //   if (confettiIntervalRef.current) {
+      //     clearInterval(confettiIntervalRef.current)
+      //     confettiIntervalRef.current = null
+      //   }
+      // }
     }
     
     // Initial tick
