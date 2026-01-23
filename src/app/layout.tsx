@@ -17,11 +17,20 @@ export const metadata: Metadata = {
     url: 'https://helg.tollerud.no',
     siteName: 'Er det helg snart?',
     type: 'website',
+    images: [
+      {
+        url: '/og-image.png',
+        width: 1200,
+        height: 630,
+        alt: 'Er det helg snart?',
+      },
+    ],
   },
   twitter: {
-    card: 'summary',
+    card: 'summary_large_image',
     title: 'Er det helg snart?',
     description: 'Lurer du på om det er helg snart? Se nedtellinger til de viktigste dagene i uka. Følg med, det nærmer seg alltid helg!',
+    images: ['/og-image.png'],
   },
 }
 
