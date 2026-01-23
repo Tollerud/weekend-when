@@ -1,6 +1,6 @@
 export default function Footer() {
   return (
-    <footer className="w-full py-4 border-t dark:border-gray-800 border-gray-200 dark:bg-gray-900 bg-gray-50">
+    <footer className="w-full pt-4 pb-4 border-t dark:border-gray-800 border-gray-200 dark:bg-gray-900 bg-gray-50">
       <div className="max-w-7xl mx-auto px-8 flex items-center justify-between">
         {/* T Logo */}
         <div className="flex-shrink-0">
@@ -33,11 +33,19 @@ export default function Footer() {
         {/* Text on the right */}
         <div className="flex-1 text-right ml-4">
           <p className="text-sm dark:text-gray-400 text-gray-600">
-            A{' '}
-            <span className="underline decoration-yellow-400 decoration-1 underline-offset-1">
-              Tollerud Project
-            </span>
-            {' '}for Advania Norge AS. All rights reserved. All rights reserved.
+            <a
+              href="https://tollerud.no"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="underline decoration-[#ffff00] decoration-[3px] underline-offset-[4px] hover:opacity-80 transition-opacity"
+              style={{
+                textDecorationThickness: '3px',
+                textUnderlineOffset: '4px',
+              }}
+            >
+              A Tollerud Project
+            </a>
+            . All rights reserved.
           </p>
         </div>
       </div>
