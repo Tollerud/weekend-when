@@ -3,12 +3,14 @@
 import { useEffect, useState } from 'react'
 import { DateTime } from 'luxon'
 import { getAppState, type AppState } from '@/services/timeEngine'
+import { useLanguage } from '@/contexts/LanguageContext'
 import HeroTitle from '@/components/HeroTitle'
 import MessageDisplay from '@/components/MessageDisplay'
 import FridayCountdown from '@/components/FridayCountdown'
 import BeerBottlesIcon from '@/components/BeerBottlesIcon'
 
 export default function TestingPage() {
+  const { t } = useLanguage()
   const [selectedDate, setSelectedDate] = useState(() => {
     const now = DateTime.now().setZone('Europe/Oslo')
     return now.toFormat('yyyy-MM-dd')
@@ -21,7 +23,7 @@ export default function TestingPage() {
   
   const [state, setState] = useState<AppState>(() => {
     const now = DateTime.now().setZone('Europe/Oslo')
-    return getAppState(now)
+    return getAppState(now, t)
   })
   
   const [isDark, setIsDark] = useState(false)
@@ -58,13 +60,13 @@ export default function TestingPage() {
       )
       
       if (dateTime.isValid) {
-        const newState = getAppState(dateTime)
+        const newState = getAppState(dateTime, t)
         setState(newState)
       }
     }
     
     updateState()
-  }, [selectedDate, selectedTime])
+  }, [selectedDate, selectedTime, t])
   
   return (
     <main className="min-h-screen flex flex-col items-center dark:bg-gray-900 bg-gray-50 transition-colors duration-200">
