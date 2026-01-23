@@ -31,7 +31,7 @@ export default function Footer() {
         </div>
         
         {/* Text on the right */}
-        <div className="flex-1 text-center md:text-right md:ml-4">
+        <div className="flex-1 text-center md:text-right md:ml-4 flex flex-col md:block gap-0 md:gap-0">
           <p className="text-sm dark:text-gray-400 text-gray-600">
             <a
               href="https://tollerud.no"
@@ -45,7 +45,10 @@ export default function Footer() {
             >
               A Tollerud Project
             </a>
-            . All rights reserved.
+            .
+          </p>
+          <p className="text-sm dark:text-gray-400 text-gray-600 md:inline">
+            {' '}All rights reserved.
           </p>
         </div>
       </div>
