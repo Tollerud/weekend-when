@@ -137,15 +137,17 @@ export default function Home() {
         <FridayCountdown message={state.fridayMessage} />
       </div>
       
-      <Footer />
+      <div className="w-full flex justify-center mb-4">
+        <button
+          onClick={() => setIsDark(!isDark)}
+          className="p-3 rounded-full dark:bg-gray-800 bg-gray-200 dark:text-white text-gray-900 hover:opacity-80 transition-opacity"
+          aria-label="Toggle dark mode"
+        >
+          {isDark ? '☀️' : '🌙'}
+        </button>
+      </div>
       
-      <button
-        onClick={() => setIsDark(!isDark)}
-        className="fixed bottom-8 right-8 p-3 rounded-full dark:bg-gray-800 bg-gray-200 dark:text-white text-gray-900 hover:opacity-80 transition-opacity z-10"
-        aria-label="Toggle dark mode"
-      >
-        {isDark ? '☀️' : '🌙'}
-      </button>
+      <Footer />
     </main>
   )
 }
