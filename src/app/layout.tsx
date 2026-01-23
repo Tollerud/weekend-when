@@ -9,17 +9,19 @@ const inter = Inter({
 })
 
 export const metadata: Metadata = {
-  title: 'Helg',
-  description: 'Når er det helg?',
+  title: 'Er det helg snart?',
+  description: 'Lurer du på om det er helg snart? Se nedtellinger til de viktigste dagene i uka. Følg med, det nærmer seg alltid helg!',
   openGraph: {
-    title: 'Helg',
-    description: 'Når er det helg?',
+    title: 'Er det helg snart?',
+    description: 'Lurer du på om det er helg snart? Se nedtellinger til de viktigste dagene i uka. Følg med, det nærmer seg alltid helg!',
+    url: 'https://helg.tollerud.no',
+    siteName: 'Er det helg snart?',
     type: 'website',
   },
   twitter: {
     card: 'summary',
-    title: 'Helg',
-    description: 'Når er det helg?',
+    title: 'Er det helg snart?',
+    description: 'Lurer du på om det er helg snart? Se nedtellinger til de viktigste dagene i uka. Følg med, det nærmer seg alltid helg!',
   },
 }
 
