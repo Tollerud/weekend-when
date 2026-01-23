@@ -1,0 +1,126 @@
+'use client'
+
+import { useEffect, useState } from 'react'
+import { DateTime } from 'luxon'
+import { getAppState, type AppState } from '@/services/timeEngine'
+import HeroTitle from '@/components/HeroTitle'
+import MessageDisplay from '@/components/MessageDisplay'
+import FridayCountdown from '@/components/FridayCountdown'
+import BeerBottlesIcon from '@/components/BeerBottlesIcon'
+
+export default function TestingPage() {
+  const [selectedDate, setSelectedDate] = useState(() => {
+    const now = DateTime.now().setZone('Europe/Oslo')
+    return now.toFormat('yyyy-MM-dd')
+  })
+  
+  const [selectedTime, setSelectedTime] = useState(() => {
+    const now = DateTime.now().setZone('Europe/Oslo')
+    return now.toFormat('HH:mm')
+  })
+  
+  const [state, setState] = useState<AppState>(() => {
+    const now = DateTime.now().setZone('Europe/Oslo')
+    return getAppState(now)
+  })
+  
+  const [isDark, setIsDark] = useState(false)
+  
+  useEffect(() => {
+    // Check system preference on mount
+    const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches
+    setIsDark(prefersDark)
+    
+    // Listen for changes
+    const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)')
+    const handleChange = (e: MediaQueryListEvent) => setIsDark(e.matches)
+    mediaQuery.addEventListener('change', handleChange)
+    
+    return () => mediaQuery.removeEventListener('change', handleChange)
+  }, [])
+  
+  useEffect(() => {
+    // Apply dark mode class
+    if (isDark) {
+      document.documentElement.classList.add('dark')
+    } else {
+      document.documentElement.classList.remove('dark')
+    }
+  }, [isDark])
+  
+  useEffect(() => {
+    // Update state when date or time changes
+    const updateState = () => {
+      const dateTime = DateTime.fromFormat(
+        `${selectedDate} ${selectedTime}`,
+        'yyyy-MM-dd HH:mm',
+        { zone: 'Europe/Oslo' }
+      )
+      
+      if (dateTime.isValid) {
+        const newState = getAppState(dateTime)
+        setState(newState)
+      }
+    }
+    
+    updateState()
+  }, [selectedDate, selectedTime])
+  
+  return (
+    <main className="min-h-screen flex flex-col items-center dark:bg-gray-900 bg-gray-50 transition-colors duration-200">
+      <div className="max-w-4xl w-full space-y-8 flex-1 flex flex-col justify-center px-8 pt-8">
+        {/* Testing Controls */}
+        <div className="bg-white dark:bg-gray-800 p-6 rounded-lg shadow-lg mb-8">
+          <h2 className="text-xl font-bold mb-4 dark:text-white text-gray-900">Testing Controls</h2>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label htmlFor="date-picker" className="block text-sm font-medium mb-2 dark:text-gray-300 text-gray-700">
+                Date
+              </label>
+              <input
+                id="date-picker"
+                type="date"
+                value={selectedDate}
+                onChange={(e) => setSelectedDate(e.target.value)}
+                className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-md dark:bg-gray-700 dark:text-white text-gray-900 focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              />
+            </div>
+            <div>
+              <label htmlFor="time-picker" className="block text-sm font-medium mb-2 dark:text-gray-300 text-gray-700">
+                Time (Europe/Oslo)
+              </label>
+              <input
+                id="time-picker"
+                type="time"
+                value={selectedTime}
+                onChange={(e) => setSelectedTime(e.target.value)}
+                className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-md dark:bg-gray-700 dark:text-white text-gray-900 focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              />
+            </div>
+          </div>
+          <div className="mt-4 text-sm dark:text-gray-400 text-gray-600">
+            <p>Current test time: {DateTime.fromFormat(`${selectedDate} ${selectedTime}`, 'yyyy-MM-dd HH:mm', { zone: 'Europe/Oslo' }).toFormat('EEEE, MMMM d, yyyy HH:mm')} (Europe/Oslo)</p>
+          </div>
+        </div>
+        
+        {/* App Content */}
+        <div className="flex justify-center mb-4">
+          <BeerBottlesIcon className="w-24 h-24 text-black dark:text-[#ffff00]" style={{ width: '6rem', height: '6rem' }} />
+        </div>
+        <HeroTitle title={state.heroTitle} />
+        <MessageDisplay message={state.message} />
+        <FridayCountdown message={state.fridayMessage} />
+      </div>
+      
+      <div className="w-full flex justify-end mb-4 px-8">
+        <button
+          onClick={() => setIsDark(!isDark)}
+          className="p-3 rounded-full dark:bg-gray-800 bg-gray-200 dark:text-white text-gray-900 hover:opacity-80 transition-opacity"
+          aria-label="Toggle dark mode"
+        >
+          {isDark ? '☀️' : '🌙'}
+        </button>
+      </div>
+    </main>
+  )
+}
