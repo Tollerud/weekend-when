@@ -1,9 +1,9 @@
 export default function Footer() {
   return (
     <footer className="w-full pt-4 pb-4 border-t dark:border-gray-800 border-gray-200 dark:bg-gray-900 bg-gray-50">
-      <div className="max-w-7xl mx-auto px-8 flex items-center justify-between">
+      <div className="max-w-7xl mx-auto px-8 flex flex-col md:flex-row items-center justify-center md:justify-between gap-4 md:gap-0">
         {/* T Logo */}
-        <div className="flex-shrink-0">
+        <div className="flex-shrink-0 md:flex-shrink-0">
           <svg
             width="24"
             height="24"
@@ -31,7 +31,7 @@ export default function Footer() {
         </div>
         
         {/* Text on the right */}
-        <div className="flex-1 text-right ml-4">
+        <div className="flex-1 text-center md:text-right md:ml-4">
           <p className="text-sm dark:text-gray-400 text-gray-600">
             <a
               href="https://tollerud.no"
