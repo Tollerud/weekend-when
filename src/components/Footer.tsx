@@ -16,7 +16,7 @@ export default function Footer() {
           >
             <title>Dispatch Logo</title>
             <g id="Page-1" stroke="none" strokeWidth="1" fill="none" fillRule="evenodd">
-              <g id="Fakturabilde" transform="translate(-86.000000, -109.000000)" fill="currentColor">
+              <g id="Tollerud Monogram" transform="translate(-86.000000, -109.000000)" fill="currentColor">
                 <g id="Group-2" transform="translate(32.000000, 55.000000)">
                   <g id="Group" transform="translate(54.000000, 54.000000)">
                     <path
