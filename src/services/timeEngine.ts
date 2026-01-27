@@ -213,17 +213,12 @@ function getFridayMessage(now: DateTime, t: Translations): string | undefined {
   } else if (totalDays > 1) {
     parts.push(`${totalDays} ${t.timeUnits.dager}`)
   }
-  
-  // Add hours, minutes, seconds (using same format as primary countdown)
+
+  // Add hours only (no minutes/seconds)
   const hoursStr = formatUnit(remainingHours, t.timeUnits.time, t.timeUnits.timer)
-  const minutesStr = formatUnit(time.minutes, t.timeUnits.minutt, t.timeUnits.minutter)
-  const secondsStr = time.seconds === 0 ? `0 ${t.timeUnits.sekunder}` : formatUnit(time.seconds, t.timeUnits.sekund, t.timeUnits.sekunder)
-  
   if (hoursStr) parts.push(hoursStr)
-  if (minutesStr) parts.push(minutesStr)
-  if (secondsStr) parts.push(secondsStr)
   
-  return `${t.fridayCountdown.itsHelgOm} ${parts.join(' ')}`
+  return `${t.fridayCountdown.itsHelgOm} ${parts.join(' ')}.`
 }
 
 /**
