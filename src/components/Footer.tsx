@@ -51,7 +51,7 @@ export default function Footer() {
               >
                 {t.footer.tollerudProject}
               </a>
-              .{' '}
+              {' '}
             </span>
             <span className="md:ml-1">{t.footer.allRightsReserved}</span>
           </p>

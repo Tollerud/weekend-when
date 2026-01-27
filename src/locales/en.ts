@@ -23,7 +23,7 @@ export const translations = {
     itsHelgOm: 'Weekend in',
   },
   footer: {
-    tollerudProject: 'A Tollerud Project',
+    tollerudProject: 'A Tollerud Project.',
     allRightsReserved: 'All rights reserved.',
   },
   timeUnits: {
