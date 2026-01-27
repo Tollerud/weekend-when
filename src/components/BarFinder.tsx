@@ -3,19 +3,19 @@ import { usePathname } from 'next/navigation'
 import { useLanguage } from '@/contexts/LanguageContext'
 import { DateTime } from 'luxon'
 
-type GeoapifyFeature = {
-  properties: {
-    name?: string
-    street?: string
-    housenumber?: string
-    address_line2?: string
-    formatted?: string
-    distance?: number
+type GooglePlace = {
+  displayName?: {
+    text?: string
+  }
+  formattedAddress?: string
+  location?: {
+    latitude?: number
+    longitude?: number
   }
 }
 
-type GeoapifyResponse = {
-  features: GeoapifyFeature[]
+type GooglePlacesResponse = {
+  places?: GooglePlace[]
 }
 
 interface Bar {
@@ -25,12 +25,30 @@ interface Bar {
   distanceMeters?: number
 }
 
-function formatAddress(props: GeoapifyFeature['properties']): string {
-  if (props.address_line2) return props.address_line2
-  const parts = [props.street, props.housenumber].filter(Boolean)
-  if (parts.length) return parts.join(' ')
-  if (props.formatted) return props.formatted
-  return ''
+function formatAddress(place: GooglePlace): string {
+  return place.formattedAddress || ''
+}
+
+function haversineDistanceMeters(
+  lat1: number,
+  lon1: number,
+  lat2: number,
+  lon2: number
+): number {
+  const R = 6371e3 // meters
+  const toRad = (deg: number) => (deg * Math.PI) / 180
+  const φ1 = toRad(lat1)
+  const φ2 = toRad(lat2)
+  const Δφ = toRad(lat2 - lat1)
+  const Δλ = toRad(lon2 - lon1)
+
+  const a =
+    Math.sin(Δφ / 2) * Math.sin(Δφ / 2) +
+    Math.cos(φ1) * Math.cos(φ2) *
+    Math.sin(Δλ / 2) * Math.sin(Δλ / 2)
+
+  const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a))
+  return R * c
 }
 
 function isFridayAfterThree(now: DateTime) {
@@ -60,7 +78,7 @@ export default function BarFinder() {
     // Only load once per open session
     if (bars.length > 0 || isLoading) return
 
-    const apiKey = process.env.NEXT_PUBLIC_GEOAPIFY_API_KEY
+    const apiKey = process.env.NEXT_PUBLIC_GOOGLE_PLACES_API_KEY
     if (!apiKey) {
       setError(t.bars.error)
       return
@@ -79,33 +97,56 @@ export default function BarFinder() {
         try {
           const { latitude, longitude } = position.coords
 
-          const url = new URL('https://api.geoapify.com/v2/places')
-          url.searchParams.set('categories', 'catering.bar,catering.pub,catering.taproom,adult.nightclub')
-          url.searchParams.set('filter', `circle:${longitude},${latitude},1000`)
-          url.searchParams.set('bias', `proximity:${longitude},${latitude}`)
-          url.searchParams.set('limit', '20')
-          url.searchParams.set('apiKey', apiKey)
-
-          const res = await fetch(url.toString())
-          if (!res.ok) {
-            throw new Error(`Geoapify error: ${res.status}`)
+          const body = {
+            includedTypes: ['bar', 'pub', 'wine_bar', 'night_club', 'karaoke'],
+            maxResultCount: 20,
+            locationRestriction: {
+              circle: {
+                center: {
+                  latitude,
+                  longitude,
+                },
+                radius: 1000,
+              },
+            },
           }
 
-          const data = (await res.json()) as GeoapifyResponse
-          const features = data.features ?? []
+          const res = await fetch('https://places.googleapis.com/v1/places:searchNearby', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'X-Goog-Api-Key': apiKey,
+              'X-Goog-FieldMask': 'places.displayName,places.formattedAddress,places.location',
+            },
+            body: JSON.stringify(body),
+          })
+          if (!res.ok) {
+            throw new Error(`Google Places error: ${res.status}`)
+          }
 
-          const mappedBars: Bar[] = features.reduce<Bar[]>((acc, feature, index) => {
-            const props = feature.properties ?? {}
-            const name = props.name || ''
-            const address = formatAddress(props)
-            const distanceMeters = typeof props.distance === 'number' ? props.distance : undefined
+          const data = (await res.json()) as GooglePlacesResponse
+          const places = data.places ?? []
+
+          const mappedBars: Bar[] = places.reduce<Bar[]>((acc, place, index) => {
+            const name = place.displayName?.text?.trim() || ''
+            const address = formatAddress(place).trim()
 
             if (!name && !address) {
               return acc
             }
 
+            let distanceMeters: number | undefined
+            const placeLat = place.location?.latitude
+            const placeLng = place.location?.longitude
+            if (
+              typeof placeLat === 'number' &&
+              typeof placeLng === 'number'
+            ) {
+              distanceMeters = haversineDistanceMeters(latitude, longitude, placeLat, placeLng)
+            }
+
             acc.push({
-              id: `${name}-${index}`,
+              id: `${name || address || 'Bar'}-${index}`,
               name: name || address || 'Bar',
               address,
               distanceMeters,
