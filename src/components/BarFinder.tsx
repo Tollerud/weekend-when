@@ -71,7 +71,7 @@ function haversineDistanceMeters(
 
 function isFridayAfterThree(now: DateTime) {
   // 1 = Monday, 5 = Friday (Luxon weekday)
-  return now.weekday === 5 && now.hour >= 15 && now.hour < 24
+  return now.weekday === 5 && now.hour >= 12 && now.hour < 24
 }
 
 export default function BarFinder() {
