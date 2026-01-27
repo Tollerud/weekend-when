@@ -190,6 +190,16 @@ export default function BarFinder() {
             return acc
           }, [])
 
+          // Sort by distance ascending (nearest first). Items without distance go last.
+          mappedBars.sort((a, b) => {
+            if (typeof a.distanceMeters !== 'number' && typeof b.distanceMeters !== 'number') {
+              return 0
+            }
+            if (typeof a.distanceMeters !== 'number') return 1
+            if (typeof b.distanceMeters !== 'number') return -1
+            return a.distanceMeters - b.distanceMeters
+          })
+
           if (!mappedBars.length) {
             setError(t.bars.error)
             setBars([])
