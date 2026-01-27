@@ -37,12 +37,13 @@ export const translations = {
     dager: 'days',
   },
   bars: {
-    button: 'Find bars nearby 🍻',
+    button: 'Find bars nearby',
     loading: 'Looking for great places to start the weekend... 🍺',
     error: 'Found no bars nearby 😢',
     title: 'Bars nearby',
     showMore: 'Show more',
     distanceSuffix: 'meters away',
     close: 'Close',
+    takeMeThere: 'Take me there!',
   },
 }

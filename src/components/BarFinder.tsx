@@ -12,6 +12,8 @@ type GooglePlace = {
     latitude?: number
     longitude?: number
   }
+  primaryType?: string
+  types?: string[]
 }
 
 type GooglePlacesResponse = {
@@ -23,10 +25,26 @@ interface Bar {
   name: string
   address: string
   distanceMeters?: number
+  latitude?: number
+  longitude?: number
+  emoji: string
 }
 
 function formatAddress(place: GooglePlace): string {
   return place.formattedAddress || ''
+}
+
+function getEmojiForPlace(place: GooglePlace): string {
+  const primary = place.primaryType || ''
+  const types = place.types ?? []
+  const allTypes = [primary, ...types].filter(Boolean)
+
+  if (allTypes.some((t) => t === 'wine_bar')) return '🍷'
+  if (allTypes.some((t) => t === 'night_club')) return '💃'
+  if (allTypes.some((t) => t === 'karaoke')) return '🎤'
+  if (allTypes.some((t) => t === 'bar' || t === 'pub')) return '🍺'
+
+  return '🍹'
 }
 
 function haversineDistanceMeters(
@@ -137,7 +155,8 @@ export default function BarFinder() {
             headers: {
               'Content-Type': 'application/json',
               'X-Goog-Api-Key': apiKey,
-              'X-Goog-FieldMask': 'places.displayName,places.formattedAddress,places.location',
+              'X-Goog-FieldMask':
+                'places.displayName,places.formattedAddress,places.location,places.primaryType,places.types',
             },
             body: JSON.stringify(body),
           })
@@ -165,6 +184,7 @@ export default function BarFinder() {
           const mappedBars: Bar[] = places.reduce<Bar[]>((acc, place, index) => {
             const name = place.displayName?.text?.trim() || ''
             const address = formatAddress(place).trim()
+            const emoji = getEmojiForPlace(place)
 
             if (!name && !address) {
               return acc
@@ -185,6 +205,9 @@ export default function BarFinder() {
               name: name || address || 'Bar',
               address,
               distanceMeters,
+              latitude: typeof placeLat === 'number' ? placeLat : undefined,
+              longitude: typeof placeLng === 'number' ? placeLng : undefined,
+              emoji,
             })
 
             return acc
@@ -239,13 +262,16 @@ export default function BarFinder() {
 
   return (
     <>
-      <button
-        type="button"
-        onClick={handleOpen}
-        className="px-4 py-2 rounded-full bg-amber-500 hover:bg-amber-600 text-white font-medium shadow-md transition-colors"
-      >
-        {t.bars.button}
-      </button>
+      <div className="flex min-h-[4rem] items-center justify-center">
+        <button
+          type="button"
+          onClick={handleOpen}
+          className="inline-flex items-center gap-2 rounded-full bg-amber-500 px-5 py-2.5 text-sm font-semibold text-white shadow-md transition hover:bg-amber-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 focus-visible:ring-offset-2 focus-visible:ring-offset-transparent"
+        >
+          <span>{t.bars.button}</span>
+          <span aria-hidden="true">🗺️</span>
+        </button>
+      </div>
 
       {isOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 px-4">
@@ -274,24 +300,45 @@ export default function BarFinder() {
 
             {!isLoading && !error && visibleBars.length > 0 && (
               <div className="mt-2 max-h-80 space-y-4 overflow-y-auto pr-1">
-                {visibleBars.map((bar) => (
+                {visibleBars.map((bar) => {
+                  const hasCoords =
+                    typeof bar.latitude === 'number' && typeof bar.longitude === 'number'
+                  const mapsUrl = hasCoords
+                    ? `https://www.google.com/maps/search/?api=1&query=${bar.latitude},${bar.longitude}`
+                    : undefined
+
+                return (
                   <div
                     key={bar.id}
                     className="rounded-xl border border-gray-200 bg-gray-50 p-3 text-sm dark:border-gray-700 dark:bg-gray-800"
                   >
-                    <div className="font-semibold text-gray-900 dark:text-gray-100">
-                      🍺 {bar.name}
-                    </div>
-                    {bar.address && (
-                      <div className="text-gray-700 dark:text-gray-200">{bar.address}</div>
-                    )}
-                    {typeof bar.distanceMeters === 'number' && (
-                      <div className="text-xs text-gray-500 dark:text-gray-400">
-                        {Math.round(bar.distanceMeters)} {t.bars.distanceSuffix}
+                    <div className="flex items-center justify-between gap-3">
+                      <div>
+                        <div className="font-semibold text-gray-900 dark:text-gray-100">
+                          {bar.emoji} {bar.name}
+                        </div>
+                        {bar.address && (
+                          <div className="text-gray-700 dark:text-gray-200">{bar.address}</div>
+                        )}
+                        {typeof bar.distanceMeters === 'number' && (
+                          <div className="text-xs text-gray-500 dark:text-gray-400">
+                            {Math.round(bar.distanceMeters)} {t.bars.distanceSuffix}
+                          </div>
+                        )}
                       </div>
-                    )}
+                      {mapsUrl && (
+                        <a
+                          href={mapsUrl}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="ml-2 whitespace-nowrap text-xs font-semibold text-amber-600 hover:text-amber-700 dark:text-amber-400 dark:hover:text-amber-300"
+                        >
+                          {t.bars.takeMeThere}
+                        </a>
+                      )}
+                    </div>
                   </div>
-                ))}
+                )})}
               </div>
             )}
 
