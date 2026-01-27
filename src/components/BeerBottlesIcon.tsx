@@ -40,7 +40,7 @@ export default function BeerBottlesIcon({ className, style }: BeerBottlesIconPro
         }),
       ])
 
-      // FASTER CHEERS TAP + IMPACT NUDGE
+      // FAST CHEERS TAP + IMPACT NUDGE
       await Promise.all([
         controlsLeft.start({
           rotate: -5,
@@ -54,6 +54,7 @@ export default function BeerBottlesIcon({ className, style }: BeerBottlesIconPro
         }),
       ])
 
+      // Return from impact
       await Promise.all([
         controlsLeft.start({
           rotate: 5,
@@ -67,6 +68,20 @@ export default function BeerBottlesIcon({ className, style }: BeerBottlesIconPro
         }),
       ])
 
+      // FINAL SETTLE APART (relaxed pose)
+      await Promise.all([
+        controlsLeft.start({
+          x: -18,
+          rotate: 3,
+          transition: { duration: 0.4, ease: 'easeOut' },
+        }),
+        controlsRight.start({
+          x: 18,
+          rotate: -3,
+          transition: { duration: 0.4, ease: 'easeOut' },
+        }),
+      ])
+
       // Reveal white strokes
       await controlsWhite.start({
         pathLength: 1,
@@ -74,15 +89,15 @@ export default function BeerBottlesIcon({ className, style }: BeerBottlesIconPro
         transition: { duration: 1, ease: 'easeInOut' },
       })
 
-      // Idle loop
+      // Idle loop (around settled position)
       loopTimer = window.setInterval(async () => {
         await Promise.all([
-          controlsLeft.start({ rotate: -3, transition: { duration: 0.3 } }),
-          controlsRight.start({ rotate: 3, transition: { duration: 0.3 } }),
+          controlsLeft.start({ rotate: 1, transition: { duration: 0.3 } }),
+          controlsRight.start({ rotate: -1, transition: { duration: 0.3 } }),
         ])
         await Promise.all([
-          controlsLeft.start({ rotate: 5, transition: { duration: 0.3 } }),
-          controlsRight.start({ rotate: -5, transition: { duration: 0.3 } }),
+          controlsLeft.start({ rotate: 3, transition: { duration: 0.3 } }),
+          controlsRight.start({ rotate: -3, transition: { duration: 0.3 } }),
         ])
       }, 6000)
     }
