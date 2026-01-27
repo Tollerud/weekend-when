@@ -5,7 +5,7 @@ A real-time weekend countdown app with Oslo-local time logic, dynamic hero title
 ## Features
 
 - ⏰ Real-time countdown updates every second
-- 🌍 Always uses Europe/Oslo timezone
+- 🌍 Uses the visitor's browser timezone for all weekend logic
 - 🎨 Dark/light mode support
 - 📱 Responsive design
 - 🚀 Deployed on Vercel
@@ -51,7 +51,8 @@ Vercel will automatically:
 
 ## Time Logic
 
-All time calculations use **Europe/Oslo** timezone via Luxon, regardless of server or client location.
+All time calculations are based on the **user's browser timezone** via Luxon.  
+If the browser timezone cannot be resolved for any reason, the app gracefully falls back to the environment default (`DateTime.now()`).
 
 ## License
 
