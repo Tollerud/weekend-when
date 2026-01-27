@@ -110,6 +110,17 @@ export default function BarFinder() {
               },
             },
           }
+          
+          if (process.env.NODE_ENV === 'development') {
+            // Basic debug info without logging the full API key
+            // eslint-disable-next-line no-console
+            console.log('[BarFinder] Google Places request body:', body)
+            // eslint-disable-next-line no-console
+            console.log(
+              '[BarFinder] Google Places API key present:',
+              Boolean(apiKey)
+            )
+          }
 
           const res = await fetch('https://places.googleapis.com/v1/places:searchNearby', {
             method: 'POST',
@@ -121,6 +132,20 @@ export default function BarFinder() {
             body: JSON.stringify(body),
           })
           if (!res.ok) {
+            let errorBody: unknown = null
+            try {
+              errorBody = await res.text()
+            } catch {
+              // ignore
+            }
+            if (process.env.NODE_ENV === 'development') {
+              // eslint-disable-next-line no-console
+              console.error(
+                '[BarFinder] Google Places error response:',
+                res.status,
+                errorBody
+              )
+            }
             throw new Error(`Google Places error: ${res.status}`)
           }
 
