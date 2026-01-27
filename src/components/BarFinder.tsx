@@ -80,11 +80,21 @@ export default function BarFinder() {
 
     const apiKey = process.env.NEXT_PUBLIC_GOOGLE_PLACES_API_KEY
     if (!apiKey) {
+      if (process.env.NODE_ENV === 'development') {
+        // eslint-disable-next-line no-console
+        console.error(
+          '[BarFinder] NEXT_PUBLIC_GOOGLE_PLACES_API_KEY is not set. Unable to call Google Places API.'
+        )
+      }
       setError(t.bars.error)
       return
     }
 
     if (typeof window === 'undefined' || !('geolocation' in navigator)) {
+      if (process.env.NODE_ENV === 'development') {
+        // eslint-disable-next-line no-console
+        console.error('[BarFinder] Geolocation API is not available in this environment.')
+      }
       setError(t.bars.error)
       return
     }
