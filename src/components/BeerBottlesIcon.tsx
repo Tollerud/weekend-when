@@ -28,7 +28,7 @@ export default function BeerBottlesIcon({ className, style }: BeerBottlesIconPro
       xmlns="http://www.w3.org/2000/svg"
       xmlnsXlink="http://www.w3.org/1999/xlink"
       className={className}
-      style={style}
+      style={{ ...style, overflow: 'visible' }}
       role="img"
       aria-label="Beer Bottles"
     >
@@ -36,12 +36,12 @@ export default function BeerBottlesIcon({ className, style }: BeerBottlesIconPro
       <g id="Page-1" stroke="none" strokeWidth="1" fill="none" fillRule="evenodd">
         <style>{`
           @keyframes toastLeft {
-            0%, 100% { transform: translate(737.751548px, 133.768045px) rotate(0deg); }
-            50% { transform: translate(737.751548px, 133.768045px) rotate(-20deg); }
+            0%, 100% { transform: rotate(0deg); }
+            50% { transform: rotate(-20deg); }
           }
           @keyframes toastRight {
-            0%, 100% { transform: translate(68.187539px, 0px) rotate(0deg); }
-            50% { transform: translate(68.187539px, 0px) rotate(20deg); }
+            0%, 100% { transform: rotate(0deg); }
+            50% { transform: rotate(20deg); }
           }
           @keyframes sparkle {
             0% { opacity: 0; transform: scale(0); }
@@ -50,11 +50,11 @@ export default function BeerBottlesIcon({ className, style }: BeerBottlesIconPro
           }
           .bottle-left {
             animation: toastLeft 0.8s ease-in-out;
-            transform-origin: bottom center;
+            transform-origin: 50% 100%;
           }
           .bottle-right {
             animation: toastRight 0.8s ease-in-out;
-            transform-origin: bottom center;
+            transform-origin: 50% 100%;
           }
           .sparkle {
             opacity: 0;
