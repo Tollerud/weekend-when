@@ -82,6 +82,7 @@ export default function BarFinder() {
   const [error, setError] = useState<string | null>(null)
   const [bars, setBars] = useState<Bar[]>([])
   const [showAll, setShowAll] = useState(false)
+  const [usingFallback, setUsingFallback] = useState(false)
 
   const now = DateTime.local()
   const isTestingRoute = pathname.startsWith('/testing')
@@ -161,21 +162,110 @@ export default function BarFinder() {
             body: JSON.stringify(body),
           })
           if (!res.ok) {
-            let errorBody: unknown = null
-            try {
-              errorBody = await res.text()
-            } catch {
-              // ignore
+            // Handle Google quota errors (429) with optional fallback
+            if (res.status === 429) {
+              const geoApiKey = process.env.NEXT_PUBLIC_GEOAPIFY_API_KEY
+              if (!geoApiKey) {
+                setError(t.bars.quotaError)
+                setBars([])
+                setUsingFallback(false)
+                return
+              }
+
+              try {
+                const geoUrl = new URL('https://api.geoapify.com/v2/places')
+                geoUrl.searchParams.set(
+                  'categories',
+                  'catering.bar,catering.pub,catering.taproom,adult.nightclub'
+                )
+                geoUrl.searchParams.set('filter', `circle:${longitude},${latitude},1000`)
+                geoUrl.searchParams.set('bias', `proximity:${longitude},${latitude}`)
+                geoUrl.searchParams.set('limit', '20')
+                geoUrl.searchParams.set('apiKey', geoApiKey)
+
+                const geoRes = await fetch(geoUrl.toString())
+                if (!geoRes.ok) {
+                  throw new Error(`Geoapify error: ${geoRes.status}`)
+                }
+
+                const geoData = (await geoRes.json()) as {
+                  features?: {
+                    properties?: {
+                      name?: string
+                      street?: string
+                      housenumber?: string
+                      address_line2?: string
+                      formatted?: string
+                      distance?: number
+                    }
+                  }[]
+                }
+
+                const features = geoData.features ?? []
+                const mappedBars: Bar[] = features.reduce<Bar[]>((acc, feature, index) => {
+                  const props = feature.properties ?? {}
+                  const name = props.name?.trim() || ''
+                  const addressParts = [props.street, props.housenumber].filter(Boolean)
+                  const addressFromParts = addressParts.join(' ')
+                  const address =
+                    props.address_line2 ||
+                    addressFromParts ||
+                    props.formatted?.trim() ||
+                    ''
+
+                  if (!name && !address) {
+                    return acc
+                  }
+
+                  const distanceMeters =
+                    typeof props.distance === 'number' ? props.distance : undefined
+
+                  acc.push({
+                    id: `${name || address || 'Bar'}-geo-${index}`,
+                    name: name || address || 'Bar',
+                    address,
+                    distanceMeters,
+                    emoji: '🍺',
+                  })
+
+                  return acc
+                }, [])
+
+                mappedBars.sort((a, b) => {
+                  if (
+                    typeof a.distanceMeters !== 'number' &&
+                    typeof b.distanceMeters !== 'number'
+                  ) {
+                    return 0
+                  }
+                  if (typeof a.distanceMeters !== 'number') return 1
+                  if (typeof b.distanceMeters !== 'number') return -1
+                  return a.distanceMeters - b.distanceMeters
+                })
+
+                if (!mappedBars.length) {
+                  setError(t.bars.quotaError)
+                  setBars([])
+                  setUsingFallback(true)
+                  return
+                }
+
+                setBars(mappedBars)
+                setUsingFallback(true)
+                return
+              } catch {
+                setError(t.bars.quotaError)
+                setBars([])
+                setUsingFallback(false)
+                return
+              }
             }
-            if (process.env.NODE_ENV === 'development') {
-              // eslint-disable-next-line no-console
-              console.error(
-                '[BarFinder] Google Places error response:',
-                res.status,
-                errorBody
-              )
-            }
-            throw new Error(`Google Places error: ${res.status}`)
+
+            // Other Google errors
+            setError(t.bars.error)
+            setBars([])
+            setUsingFallback(false)
+            return
           }
 
           const data = (await res.json()) as GooglePlacesResponse
@@ -193,10 +283,7 @@ export default function BarFinder() {
             let distanceMeters: number | undefined
             const placeLat = place.location?.latitude
             const placeLng = place.location?.longitude
-            if (
-              typeof placeLat === 'number' &&
-              typeof placeLng === 'number'
-            ) {
+            if (typeof placeLat === 'number' && typeof placeLng === 'number') {
               distanceMeters = haversineDistanceMeters(latitude, longitude, placeLat, placeLng)
             }
 
@@ -213,7 +300,6 @@ export default function BarFinder() {
             return acc
           }, [])
 
-          // Sort by distance ascending (nearest first). Items without distance go last.
           mappedBars.sort((a, b) => {
             if (typeof a.distanceMeters !== 'number' && typeof b.distanceMeters !== 'number') {
               return 0
@@ -226,13 +312,16 @@ export default function BarFinder() {
           if (!mappedBars.length) {
             setError(t.bars.error)
             setBars([])
+            setUsingFallback(false)
             return
           }
 
           setBars(mappedBars)
+          setUsingFallback(false)
         } catch {
           setError(t.bars.error)
           setBars([])
+          setUsingFallback(false)
         } finally {
           setIsLoading(false)
         }
@@ -296,6 +385,12 @@ export default function BarFinder() {
 
             {!isLoading && error && (
               <p className="text-sm text-red-600 dark:text-red-400">{t.bars.error}</p>
+            )}
+
+            {!isLoading && usingFallback && (
+              <div className="mb-3 rounded-md bg-amber-50 p-3 text-xs text-amber-900 dark:bg-amber-900/20 dark:text-amber-200">
+                {t.bars.fallbackWarning}
+              </div>
             )}
 
             {!isLoading && !error && visibleBars.length > 0 && (

@@ -40,10 +40,12 @@ export const translations = {
     button: 'Hitta barer i närheten',
     loading: 'Letar efter bra ställen att starta helgen... 🍺',
     error: 'Hittade inga barer i närheten 😢',
+    quotaError: 'API-kvoten för barsökning är förbrukad. Försök igen lite senare.',
     title: 'Barer i närheten',
     showMore: 'Visa fler',
     distanceSuffix: 'meter bort',
     close: 'Stäng',
     takeMeThere: 'Visa vägen',
+    fallbackWarning: 'Vi använder nu en sekundär datakälla. Resultaten kan innehålla barer som är stängda eller nedlagda.',
   },
 }

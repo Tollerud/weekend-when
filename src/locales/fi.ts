@@ -40,10 +40,12 @@ export const translations = {
     button: 'Löydä baareja läheltä',
     loading: 'Etsitään hyviä paikkoja viikonlopun aloitukseen... 🍺',
     error: 'Läheltä ei löytynyt baareja 😢',
+    quotaError: 'Baarihakujen API-kiintiö on täynnä. Yritä hetken kuluttua uudelleen.',
     title: 'Lähellä olevat baarit',
     showMore: 'Näytä lisää',
     distanceSuffix: 'metrin päässä',
     close: 'Sulje',
     takeMeThere: 'Näytä reitti',
+    fallbackWarning: 'Käytössä on nyt toissijainen tietolähde. Tulokset voivat sisältää baareja, jotka ovat suljettuja tai lopettaneet toimintansa.',
   },
 }

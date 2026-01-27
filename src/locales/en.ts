@@ -40,10 +40,12 @@ export const translations = {
     button: 'Find bars nearby',
     loading: 'Looking for great places to start the weekend... 🍺',
     error: 'Found no bars nearby 😢',
+    quotaError: 'API quota for bar search has been reached. Please try again a bit later.',
     title: 'Bars nearby',
     showMore: 'Show more',
     distanceSuffix: 'meters away',
     close: 'Close',
     takeMeThere: 'Take me there',
+    fallbackWarning: 'We are now using a secondary data source. Results may include bars that are closed or shut down.',
   },
 }

@@ -40,10 +40,12 @@ export const translations = {
     button: 'Finndu bari nálægt',
     loading: 'Leita að góðum stöðum til að byrja helgina... 🍺',
     error: 'Fann enga bari nálægt 😢',
+    quotaError: 'API-kvóti fyrir barsamstöðu er á þaki. Reyndu aftur aðeins síðar.',
     title: 'Barir nálægt',
     showMore: 'Sýna fleiri',
     distanceSuffix: 'metra í burtu',
     close: 'Loka',
     takeMeThere: 'Sýndu mér leiðina',
+    fallbackWarning: 'Nú er notuð aukagagnaveita. Gögnin geta innihaldið bari sem eru lokaðir eða hættir starfsemi.',
   },
 }
