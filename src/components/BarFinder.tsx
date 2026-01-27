@@ -80,7 +80,7 @@ export default function BarFinder() {
           const { latitude, longitude } = position.coords
 
           const url = new URL('https://api.geoapify.com/v2/places')
-          url.searchParams.set('categories', 'catering.bar')
+          url.searchParams.set('categories', 'catering.bar,catering.pub,catering.taproom,adult.nightclub')
           url.searchParams.set('filter', `circle:${longitude},${latitude},1000`)
           url.searchParams.set('bias', `proximity:${longitude},${latitude}`)
           url.searchParams.set('limit', '20')
