@@ -42,7 +42,7 @@ export const translations = {
     error: 'Hittade inga barer i närheten 😢',
     title: 'Barer i närheten',
     showMore: 'Visa fler',
-    distanceSuffix: 'm bort',
+    distanceSuffix: 'meter bort',
     close: 'Stäng',
   },
 }

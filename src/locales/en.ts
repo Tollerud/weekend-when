@@ -42,7 +42,7 @@ export const translations = {
     error: 'Found no bars nearby 😢',
     title: 'Bars nearby',
     showMore: 'Show more',
-    distanceSuffix: 'm away',
+    distanceSuffix: 'meters away',
     close: 'Close',
   },
 }

@@ -42,7 +42,7 @@ export const translations = {
     error: 'Läheltä ei löytynyt baareja 😢',
     title: 'Lähellä olevat baarit',
     showMore: 'Näytä lisää',
-    distanceSuffix: 'm päässä',
+    distanceSuffix: 'metrin päässä',
     close: 'Sulje',
   },
 }

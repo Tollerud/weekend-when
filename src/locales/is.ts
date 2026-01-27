@@ -42,7 +42,7 @@ export const translations = {
     error: 'Fann enga bari nálægt 😢',
     title: 'Barir nálægt',
     showMore: 'Sýna fleiri',
-    distanceSuffix: 'm í burtu',
+    distanceSuffix: 'metra í burtu',
     close: 'Loka',
   },
 }
