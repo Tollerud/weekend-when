@@ -11,6 +11,7 @@ import FridayCountdown from '@/components/FridayCountdown'
 import Footer from '@/components/Footer'
 import BeerBottlesIcon from '@/components/BeerBottlesIcon'
 import LanguageToggle from '@/components/LanguageToggle'
+import BarFinder from '@/components/BarFinder'
 
 function getBrowserDateTime(): DateTime {
   // Try to use the browser's reported timezone; fall back to environment default
@@ -75,7 +76,6 @@ export default function Home() {
       // Check if it's Friday between 16:00 and 17:00
       const day = now.weekday // 1 = Monday, 5 = Friday
       const hour = now.hour
-      const minute = now.minute
       
       // Trigger confetti every 10 seconds on Friday between 16:00 and 17:00
       if (day === 5 && hour === 16) {
@@ -164,6 +164,9 @@ export default function Home() {
         <HeroTitle title={state.heroTitle} />
         <MessageDisplay message={state.message} />
         <FridayCountdown message={state.fridayMessage} />
+        <div className="mt-4">
+          <BarFinder />
+        </div>
       </div>
       
       <div className="w-full flex justify-end gap-2 mb-4 px-8">
