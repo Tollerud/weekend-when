@@ -127,7 +127,7 @@ export default function BarFinder() {
           const { latitude, longitude } = position.coords
 
           const body = {
-            includedTypes: ['bar', 'pub', 'wine_bar', 'night_club', 'karaoke'],
+            includedTypes: ['bar', 'pub', 'wine_bar', 'night_club', 'karaoke', 'bowling_alley'],
             maxResultCount: 20,
             locationRestriction: {
               circle: {
@@ -176,7 +176,7 @@ export default function BarFinder() {
                 const geoUrl = new URL('https://api.geoapify.com/v2/places')
                 geoUrl.searchParams.set(
                   'categories',
-                  'catering.bar,catering.pub,catering.taproom,adult.nightclub'
+                  'catering.bar,catering.pub,catering.taproom,adult.nightclub,production.brewery,entertainment.bowling_alley'
                 )
                 geoUrl.searchParams.set('filter', `circle:${longitude},${latitude},1000`)
                 geoUrl.searchParams.set('bias', `proximity:${longitude},${latitude}`)
