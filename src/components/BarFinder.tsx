@@ -91,23 +91,25 @@ export default function BarFinder() {
           const data = (await res.json()) as GeoapifyResponse
           const features = data.features ?? []
 
-          const mappedBars: Bar[] = features
-            .map((feature, index) => {
-              const props = feature.properties ?? {}
-              const name = props.name || ''
-              const address = formatAddress(props)
-              const distanceMeters = typeof props.distance === 'number' ? props.distance : undefined
+          const mappedBars: Bar[] = features.reduce<Bar[]>((acc, feature, index) => {
+            const props = feature.properties ?? {}
+            const name = props.name || ''
+            const address = formatAddress(props)
+            const distanceMeters = typeof props.distance === 'number' ? props.distance : undefined
 
-              if (!name && !address) return null
+            if (!name && !address) {
+              return acc
+            }
 
-              return {
-                id: `${name}-${index}`,
-                name: name || address || 'Bar',
-                address,
-                distanceMeters,
-              }
+            acc.push({
+              id: `${name}-${index}`,
+              name: name || address || 'Bar',
+              address,
+              distanceMeters,
             })
-            .filter((b): b is Bar => b !== null)
+
+            return acc
+          }, [])
 
           if (!mappedBars.length) {
             setError(t.bars.error)
