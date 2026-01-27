@@ -44,6 +44,6 @@ export const translations = {
     showMore: 'Show more',
     distanceSuffix: 'meters away',
     close: 'Close',
-    takeMeThere: 'Take me there!',
+    takeMeThere: 'Take me there',
   },
 }

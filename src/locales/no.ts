@@ -44,6 +44,6 @@ export const translations = {
     showMore: 'Vis flere',
     distanceSuffix: 'meter unna',
     close: 'Lukk',
-    takeMeThere: 'Vis meg veien!',
+    takeMeThere: 'Vis meg veien',
   },
 }

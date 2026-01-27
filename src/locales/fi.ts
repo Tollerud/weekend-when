@@ -44,6 +44,6 @@ export const translations = {
     showMore: 'Näytä lisää',
     distanceSuffix: 'metrin päässä',
     close: 'Sulje',
-    takeMeThere: 'Näytä reitti!',
+    takeMeThere: 'Näytä reitti',
   },
 }

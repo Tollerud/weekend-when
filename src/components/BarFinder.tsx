@@ -301,10 +301,11 @@ export default function BarFinder() {
             {!isLoading && !error && visibleBars.length > 0 && (
               <div className="mt-2 max-h-80 space-y-4 overflow-y-auto pr-1">
                 {visibleBars.map((bar) => {
-                  const hasCoords =
-                    typeof bar.latitude === 'number' && typeof bar.longitude === 'number'
-                  const mapsUrl = hasCoords
-                    ? `https://www.google.com/maps/search/?api=1&query=${bar.latitude},${bar.longitude}`
+                  const searchQuery = `${bar.name} ${bar.address}`.trim()
+                  const mapsUrl = searchQuery
+                    ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
+                        searchQuery
+                      )}`
                     : undefined
 
                 return (

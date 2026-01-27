@@ -44,6 +44,6 @@ export const translations = {
     showMore: 'Sýna fleiri',
     distanceSuffix: 'metra í burtu',
     close: 'Loka',
-    takeMeThere: 'Sýndu mér leiðina!',
+    takeMeThere: 'Sýndu mér leiðina',
   },
 }
