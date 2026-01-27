@@ -3,19 +3,21 @@ import { usePathname } from 'next/navigation'
 import { useLanguage } from '@/contexts/LanguageContext'
 import { DateTime } from 'luxon'
 
-type GeoapifyFeature = {
-  properties: {
-    name?: string
-    street?: string
-    housenumber?: string
-    address_line2?: string
-    formatted?: string
-    distance?: number
+type GooglePlace = {
+  displayName?: {
+    text?: string
   }
+  formattedAddress?: string
+  location?: {
+    latitude?: number
+    longitude?: number
+  }
+  primaryType?: string
+  types?: string[]
 }
 
-type GeoapifyResponse = {
-  features: GeoapifyFeature[]
+type GooglePlacesResponse = {
+  places?: GooglePlace[]
 }
 
 interface Bar {
@@ -23,14 +25,48 @@ interface Bar {
   name: string
   address: string
   distanceMeters?: number
+  latitude?: number
+  longitude?: number
+  emoji: string
 }
 
-function formatAddress(props: GeoapifyFeature['properties']): string {
-  if (props.address_line2) return props.address_line2
-  const parts = [props.street, props.housenumber].filter(Boolean)
-  if (parts.length) return parts.join(' ')
-  if (props.formatted) return props.formatted
-  return ''
+function formatAddress(place: GooglePlace): string {
+  return place.formattedAddress || ''
+}
+
+function getEmojiForPlace(place: GooglePlace): string {
+  const primary = place.primaryType || ''
+  const types = place.types ?? []
+  const allTypes = [primary, ...types].filter(Boolean)
+
+  if (allTypes.some((t) => t === 'wine_bar')) return '🍷'
+  if (allTypes.some((t) => t === 'night_club')) return '💃'
+  if (allTypes.some((t) => t === 'karaoke')) return '🎤'
+  if (allTypes.some((t) => t === 'bar' || t === 'pub')) return '🍺'
+
+  return '🍹'
+}
+
+function haversineDistanceMeters(
+  lat1: number,
+  lon1: number,
+  lat2: number,
+  lon2: number
+): number {
+  const R = 6371e3 // meters
+  const toRad = (deg: number) => (deg * Math.PI) / 180
+  const φ1 = toRad(lat1)
+  const φ2 = toRad(lat2)
+  const Δφ = toRad(lat2 - lat1)
+  const Δλ = toRad(lon2 - lon1)
+
+  const a =
+    Math.sin(Δφ / 2) * Math.sin(Δφ / 2) +
+    Math.cos(φ1) * Math.cos(φ2) *
+    Math.sin(Δλ / 2) * Math.sin(Δλ / 2)
+
+  const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a))
+  return R * c
 }
 
 function isFridayAfterThree(now: DateTime) {
@@ -60,13 +96,23 @@ export default function BarFinder() {
     // Only load once per open session
     if (bars.length > 0 || isLoading) return
 
-    const apiKey = process.env.NEXT_PUBLIC_GEOAPIFY_API_KEY
+    const apiKey = process.env.NEXT_PUBLIC_GOOGLE_PLACES_API_KEY
     if (!apiKey) {
+      if (process.env.NODE_ENV === 'development') {
+        // eslint-disable-next-line no-console
+        console.error(
+          '[BarFinder] NEXT_PUBLIC_GOOGLE_PLACES_API_KEY is not set. Unable to call Google Places API.'
+        )
+      }
       setError(t.bars.error)
       return
     }
 
     if (typeof window === 'undefined' || !('geolocation' in navigator)) {
+      if (process.env.NODE_ENV === 'development') {
+        // eslint-disable-next-line no-console
+        console.error('[BarFinder] Geolocation API is not available in this environment.')
+      }
       setError(t.bars.error)
       return
     }
@@ -79,40 +125,103 @@ export default function BarFinder() {
         try {
           const { latitude, longitude } = position.coords
 
-          const url = new URL('https://api.geoapify.com/v2/places')
-          url.searchParams.set('categories', 'catering.bar,catering.pub,catering.taproom,adult.nightclub')
-          url.searchParams.set('filter', `circle:${longitude},${latitude},1000`)
-          url.searchParams.set('bias', `proximity:${longitude},${latitude}`)
-          url.searchParams.set('limit', '20')
-          url.searchParams.set('apiKey', apiKey)
-
-          const res = await fetch(url.toString())
-          if (!res.ok) {
-            throw new Error(`Geoapify error: ${res.status}`)
+          const body = {
+            includedTypes: ['bar', 'pub', 'wine_bar', 'night_club', 'karaoke'],
+            maxResultCount: 20,
+            locationRestriction: {
+              circle: {
+                center: {
+                  latitude,
+                  longitude,
+                },
+                radius: 1000,
+              },
+            },
+          }
+          
+          if (process.env.NODE_ENV === 'development') {
+            // Basic debug info without logging the full API key
+            // eslint-disable-next-line no-console
+            console.log('[BarFinder] Google Places request body:', body)
+            // eslint-disable-next-line no-console
+            console.log(
+              '[BarFinder] Google Places API key present:',
+              Boolean(apiKey)
+            )
           }
 
-          const data = (await res.json()) as GeoapifyResponse
-          const features = data.features ?? []
+          const res = await fetch('https://places.googleapis.com/v1/places:searchNearby', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'X-Goog-Api-Key': apiKey,
+              'X-Goog-FieldMask':
+                'places.displayName,places.formattedAddress,places.location,places.primaryType,places.types',
+            },
+            body: JSON.stringify(body),
+          })
+          if (!res.ok) {
+            let errorBody: unknown = null
+            try {
+              errorBody = await res.text()
+            } catch {
+              // ignore
+            }
+            if (process.env.NODE_ENV === 'development') {
+              // eslint-disable-next-line no-console
+              console.error(
+                '[BarFinder] Google Places error response:',
+                res.status,
+                errorBody
+              )
+            }
+            throw new Error(`Google Places error: ${res.status}`)
+          }
 
-          const mappedBars: Bar[] = features.reduce<Bar[]>((acc, feature, index) => {
-            const props = feature.properties ?? {}
-            const name = props.name || ''
-            const address = formatAddress(props)
-            const distanceMeters = typeof props.distance === 'number' ? props.distance : undefined
+          const data = (await res.json()) as GooglePlacesResponse
+          const places = data.places ?? []
+
+          const mappedBars: Bar[] = places.reduce<Bar[]>((acc, place, index) => {
+            const name = place.displayName?.text?.trim() || ''
+            const address = formatAddress(place).trim()
+            const emoji = getEmojiForPlace(place)
 
             if (!name && !address) {
               return acc
             }
 
+            let distanceMeters: number | undefined
+            const placeLat = place.location?.latitude
+            const placeLng = place.location?.longitude
+            if (
+              typeof placeLat === 'number' &&
+              typeof placeLng === 'number'
+            ) {
+              distanceMeters = haversineDistanceMeters(latitude, longitude, placeLat, placeLng)
+            }
+
             acc.push({
-              id: `${name}-${index}`,
+              id: `${name || address || 'Bar'}-${index}`,
               name: name || address || 'Bar',
               address,
               distanceMeters,
+              latitude: typeof placeLat === 'number' ? placeLat : undefined,
+              longitude: typeof placeLng === 'number' ? placeLng : undefined,
+              emoji,
             })
 
             return acc
           }, [])
+
+          // Sort by distance ascending (nearest first). Items without distance go last.
+          mappedBars.sort((a, b) => {
+            if (typeof a.distanceMeters !== 'number' && typeof b.distanceMeters !== 'number') {
+              return 0
+            }
+            if (typeof a.distanceMeters !== 'number') return 1
+            if (typeof b.distanceMeters !== 'number') return -1
+            return a.distanceMeters - b.distanceMeters
+          })
 
           if (!mappedBars.length) {
             setError(t.bars.error)
@@ -153,13 +262,16 @@ export default function BarFinder() {
 
   return (
     <>
-      <button
-        type="button"
-        onClick={handleOpen}
-        className="px-4 py-2 rounded-full bg-amber-500 hover:bg-amber-600 text-white font-medium shadow-md transition-colors"
-      >
-        {t.bars.button}
-      </button>
+      <div className="flex min-h-[4rem] items-center justify-center">
+        <button
+          type="button"
+          onClick={handleOpen}
+          className="inline-flex items-center gap-2 rounded-full bg-amber-500 px-5 py-2.5 text-sm font-semibold text-white shadow-md transition hover:bg-amber-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 focus-visible:ring-offset-2 focus-visible:ring-offset-transparent"
+        >
+          <span>{t.bars.button}</span>
+          <span aria-hidden="true">🍻</span>
+        </button>
+      </div>
 
       {isOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 px-4">
@@ -188,24 +300,46 @@ export default function BarFinder() {
 
             {!isLoading && !error && visibleBars.length > 0 && (
               <div className="mt-2 max-h-80 space-y-4 overflow-y-auto pr-1">
-                {visibleBars.map((bar) => (
+                {visibleBars.map((bar) => {
+                  const searchQuery = `${bar.name} ${bar.address}`.trim()
+                  const mapsUrl = searchQuery
+                    ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
+                        searchQuery
+                      )}`
+                    : undefined
+
+                return (
                   <div
                     key={bar.id}
                     className="rounded-xl border border-gray-200 bg-gray-50 p-3 text-sm dark:border-gray-700 dark:bg-gray-800"
                   >
-                    <div className="font-semibold text-gray-900 dark:text-gray-100">
-                      🍺 {bar.name}
-                    </div>
-                    {bar.address && (
-                      <div className="text-gray-700 dark:text-gray-200">{bar.address}</div>
-                    )}
-                    {typeof bar.distanceMeters === 'number' && (
-                      <div className="text-xs text-gray-500 dark:text-gray-400">
-                        {Math.round(bar.distanceMeters)} {t.bars.distanceSuffix}
+                    <div className="flex items-center justify-between gap-3">
+                      <div>
+                        <div className="font-semibold text-gray-900 dark:text-gray-100">
+                          {bar.emoji} {bar.name}
+                        </div>
+                        {bar.address && (
+                          <div className="text-gray-700 dark:text-gray-200">{bar.address}</div>
+                        )}
+                        {typeof bar.distanceMeters === 'number' && (
+                          <div className="text-xs text-gray-500 dark:text-gray-400">
+                            {Math.round(bar.distanceMeters)} {t.bars.distanceSuffix}
+                          </div>
+                        )}
                       </div>
-                    )}
+                      {mapsUrl && (
+                        <a
+                          href={mapsUrl}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="ml-2 whitespace-nowrap text-xs font-semibold text-amber-600 hover:text-amber-700 dark:text-amber-400 dark:hover:text-amber-300"
+                        >
+                          {t.bars.takeMeThere}
+                        </a>
+                      )}
+                    </div>
                   </div>
-                ))}
+                )})}
               </div>
             )}
 

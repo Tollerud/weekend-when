@@ -37,12 +37,13 @@ export const translations = {
     dager: 'dagar',
   },
   bars: {
-    button: 'Hitta barer i närheten 🍻',
+    button: 'Hitta barer i närheten',
     loading: 'Letar efter bra ställen att starta helgen... 🍺',
     error: 'Hittade inga barer i närheten 😢',
     title: 'Barer i närheten',
     showMore: 'Visa fler',
     distanceSuffix: 'meter bort',
     close: 'Stäng',
+    takeMeThere: 'Visa vägen',
   },
 }
