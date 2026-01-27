@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import { Inter } from 'next/font/google'
+import Script from 'next/script'
 import { LanguageProvider } from '@/contexts/LanguageContext'
 import './globals.css'
 
@@ -42,6 +43,11 @@ export default function RootLayout({
   return (
     <html lang="no" suppressHydrationWarning className={inter.variable}>
       <body className={inter.className}>
+        <Script
+          src="https://analytics.tollerud.no/script.js"
+          data-website-id="d4a16b3e-26fb-4de4-ade5-e1541d812489"
+          strategy="afterInteractive"
+        />
         <LanguageProvider>{children}</LanguageProvider>
       </body>
     </html>
