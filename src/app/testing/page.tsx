@@ -8,6 +8,7 @@ import HeroTitle from '@/components/HeroTitle'
 import MessageDisplay from '@/components/MessageDisplay'
 import FridayCountdown from '@/components/FridayCountdown'
 import BeerBottlesIcon from '@/components/BeerBottlesIcon'
+import BarFinder from '@/components/BarFinder'
 
 export default function TestingPage() {
   const { t } = useLanguage()
@@ -112,6 +113,9 @@ export default function TestingPage() {
         <HeroTitle title={state.heroTitle} />
         <MessageDisplay message={state.message} />
         <FridayCountdown message={state.fridayMessage} />
+        <div className="mt-4">
+          <BarFinder />
+        </div>
       </div>
       
       <div className="w-full flex justify-end mb-4 px-8">

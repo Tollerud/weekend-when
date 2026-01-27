@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { usePathname } from 'next/navigation'
 import { useLanguage } from '@/contexts/LanguageContext'
 import { DateTime } from 'luxon'
 
@@ -39,6 +40,7 @@ function isFridayAfterThree(now: DateTime) {
 
 export default function BarFinder() {
   const { t } = useLanguage()
+  const pathname = usePathname() || ''
   const [isOpen, setIsOpen] = useState(false)
   const [isLoading, setIsLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -46,7 +48,8 @@ export default function BarFinder() {
   const [showAll, setShowAll] = useState(false)
 
   const now = DateTime.local()
-  const enabled = isFridayAfterThree(now)
+  const isTestingRoute = pathname.startsWith('/testing')
+  const enabled = isTestingRoute || isFridayAfterThree(now)
 
   const handleOpen = () => {
     if (!enabled) return
