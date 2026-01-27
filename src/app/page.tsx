@@ -164,7 +164,7 @@ export default function Home() {
         <HeroTitle title={state.heroTitle} />
         <MessageDisplay message={state.message} />
         <FridayCountdown message={state.fridayMessage} />
-        <div className="mt-4">
+        <div className="mt-4 flex justify-center">
           <BarFinder />
         </div>
       </div>
