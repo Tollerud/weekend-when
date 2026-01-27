@@ -269,7 +269,7 @@ export default function BarFinder() {
           className="inline-flex items-center gap-2 rounded-full bg-amber-500 px-5 py-2.5 text-sm font-semibold text-white shadow-md transition hover:bg-amber-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 focus-visible:ring-offset-2 focus-visible:ring-offset-transparent"
         >
           <span>{t.bars.button}</span>
-          <span aria-hidden="true">🗺️</span>
+          <span aria-hidden="true">🍻</span>
         </button>
       </div>
 
