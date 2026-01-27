@@ -41,7 +41,7 @@ function formatCountdown(hours: number, minutes: number, seconds: number, t: Tra
 }
 
 /**
- * Calculates time until Friday 16:00 (Europe/Oslo)
+ * Calculates time until Friday 16:00 in the given timezone
  */
 function getTimeUntilFriday(now: DateTime): TimeUnits {
   const today = now.weekday // 1 = Monday, 5 = Friday, 7 = Sunday
@@ -70,7 +70,7 @@ function getTimeUntilFriday(now: DateTime): TimeUnits {
 }
 
 /**
- * Calculates time until 16:00 today (Europe/Oslo)
+ * Calculates time until 16:00 today in the given timezone
  */
 function getTimeUntil1600(now: DateTime): TimeUnits {
   const target = now.startOf('day').set({ hour: 16, minute: 0, second: 0, millisecond: 0 })
@@ -227,15 +227,12 @@ function getFridayMessage(now: DateTime, t: Translations): string | undefined {
 }
 
 /**
- * Main function to get app state based on current Oslo time
+ * Main function to get app state based on the provided time
  */
 export function getAppState(now: DateTime, t: Translations): AppState {
-  // Ensure we're working with Oslo timezone
-  const osloNow = now.setZone('Europe/Oslo')
-  
   return {
-    heroTitle: getHeroTitle(osloNow, t),
-    message: getPrimaryMessage(osloNow, t),
-    fridayMessage: getFridayMessage(osloNow, t),
+    heroTitle: getHeroTitle(now, t),
+    message: getPrimaryMessage(now, t),
+    fridayMessage: getFridayMessage(now, t),
   }
 }

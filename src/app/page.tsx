@@ -12,11 +12,24 @@ import Footer from '@/components/Footer'
 import BeerBottlesIcon from '@/components/BeerBottlesIcon'
 import LanguageToggle from '@/components/LanguageToggle'
 
+function getBrowserDateTime(): DateTime {
+  // Try to use the browser's reported timezone; fall back to environment default
+  try {
+    const tz = Intl.DateTimeFormat().resolvedOptions().timeZone
+    if (tz) {
+      return DateTime.now().setZone(tz)
+    }
+  } catch {
+    // Ignore and fall back to DateTime.now()
+  }
+  return DateTime.now()
+}
+
 export default function Home() {
   const { t } = useLanguage()
   const [state, setState] = useState<AppState>(() => {
-    // Initialize with current Oslo time
-    const now = DateTime.now().setZone('Europe/Oslo')
+    // Initialize with current browser timezone
+    const now = getBrowserDateTime()
     return getAppState(now, t)
   })
   
@@ -55,7 +68,7 @@ export default function Home() {
   useEffect(() => {
     // Update state every second
     const tick = () => {
-      const now = DateTime.now().setZone('Europe/Oslo')
+      const now = getBrowserDateTime()
       const newState = getAppState(now, t)
       setState(newState)
       
@@ -93,7 +106,7 @@ export default function Home() {
           
           // Set up interval to repeat every 10 seconds
           confettiIntervalRef.current = setInterval(function() {
-            const currentTime = DateTime.now().setZone('Europe/Oslo')
+            const currentTime = getBrowserDateTime()
             const currentDay = currentTime.weekday
             const currentHour = currentTime.hour
             
