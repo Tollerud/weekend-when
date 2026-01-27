@@ -1,7 +1,8 @@
 import type { Metadata } from 'next'
 import { Inter } from 'next/font/google'
-import Script from 'next/script'
 import { LanguageProvider } from '@/contexts/LanguageContext'
+import CookieConsentClient from '@/components/CookieConsentClient'
+import 'vanilla-cookieconsent/dist/cookieconsent.css'
 import './globals.css'
 
 const inter = Inter({ 
@@ -43,11 +44,7 @@ export default function RootLayout({
   return (
     <html lang="no" suppressHydrationWarning className={inter.variable}>
       <body className={inter.className}>
-        <Script
-          src="https://analytics.tollerud.no/script.js"
-          data-website-id="d4a16b3e-26fb-4de4-ade5-e1541d812489"
-          strategy="afterInteractive"
-        />
+        <CookieConsentClient />
         <LanguageProvider>{children}</LanguageProvider>
       </body>
     </html>
