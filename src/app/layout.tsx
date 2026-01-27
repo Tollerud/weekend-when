@@ -12,7 +12,7 @@ export const metadata: Metadata = {
   title: 'Er det helg?',
   description: 'Lurer du på om det er helg snart? Se nedtellinger til de viktigste dagene i uka. Følg med, det nærmer seg alltid helg!',
   openGraph: {
-    title: 'Er det helg snart?',
+    title: 'Er det helg?',
     description: 'Lurer du på om det er helg snart? Se nedtellinger til de viktigste dagene i uka. Følg med, det nærmer seg alltid helg!',
     url: 'https://helg.tollerud.no',
     siteName: 'Er det helg?',
