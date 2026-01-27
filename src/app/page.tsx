@@ -9,7 +9,7 @@ import HeroTitle from '@/components/HeroTitle'
 import MessageDisplay from '@/components/MessageDisplay'
 import FridayCountdown from '@/components/FridayCountdown'
 import Footer from '@/components/Footer'
-import BeerToastLogo from '@/components/BeerToastLogo'
+import BeerBottlesIcon from '@/components/BeerBottlesIcon'
 import LanguageToggle from '@/components/LanguageToggle'
 
 export default function Home() {
@@ -146,7 +146,7 @@ export default function Home() {
     <main className="min-h-screen flex flex-col items-center dark:bg-gray-900 bg-gray-50 transition-colors duration-200">
       <div className="max-w-4xl w-full space-y-8 flex-1 flex flex-col justify-center px-8 pt-8">
         <div className="flex justify-center mb-4">
-          <BeerToastLogo size={180} />
+          <BeerBottlesIcon className="w-24 h-24 text-black dark:text-[#ffff00]" style={{ width: '6rem', height: '6rem' }} />
         </div>
         <HeroTitle title={state.heroTitle} />
         <MessageDisplay message={state.message} />
