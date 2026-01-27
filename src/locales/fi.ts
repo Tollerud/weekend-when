@@ -36,4 +36,13 @@ export const translations = {
     dag: 'päivä',
     dager: 'päivää',
   },
+  bars: {
+    button: 'Löydä baareja läheltä 🍻',
+    loading: 'Etsitään hyviä paikkoja viikonlopun aloitukseen... 🍺',
+    error: 'Läheltä ei löytynyt baareja 😢',
+    title: 'Lähellä olevat baarit',
+    showMore: 'Näytä lisää',
+    distanceSuffix: 'metrin päässä',
+    close: 'Sulje',
+  },
 }

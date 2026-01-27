@@ -36,4 +36,13 @@ export const translations = {
     dag: 'dagur',
     dager: 'dagar',
   },
+  bars: {
+    button: 'Finndu bari nálægt 🍻',
+    loading: 'Leita að góðum stöðum til að byrja helgina... 🍺',
+    error: 'Fann enga bari nálægt 😢',
+    title: 'Barir nálægt',
+    showMore: 'Sýna fleiri',
+    distanceSuffix: 'metra í burtu',
+    close: 'Loka',
+  },
 }
