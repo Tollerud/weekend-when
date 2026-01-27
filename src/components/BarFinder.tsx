@@ -262,11 +262,11 @@ export default function BarFinder() {
 
   return (
     <>
-      <div className="flex min-h-[4rem] items-center justify-center">
+      <div className="flex min-h-[5rem] items-center justify-center">
         <button
           type="button"
           onClick={handleOpen}
-          className="inline-flex items-center gap-2 rounded-full bg-amber-500 px-5 py-2.5 text-sm font-semibold text-white shadow-md transition hover:bg-amber-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 focus-visible:ring-offset-2 focus-visible:ring-offset-transparent"
+          className="inline-flex items-center gap-2 rounded-full bg-amber-500 px-7 py-3 text-base font-semibold text-white shadow-md transition hover:bg-amber-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 focus-visible:ring-offset-2 focus-visible:ring-offset-transparent"
         >
           <span>{t.bars.button}</span>
           <span aria-hidden="true">🍻</span>
