@@ -1,16 +1,17 @@
-import pluginNext from '@next/eslint-plugin-next'
+import { FlatCompat } from '@eslint/eslintrc'
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
+
+const __filename = fileURLToPath(import.meta.url)
+const __dirname = path.dirname(__filename)
+
+const compat = new FlatCompat({
+  baseDirectory: __dirname,
+})
 
 export default [
   {
-    plugins: {
-      '@next/next': pluginNext,
-    },
+    ignores: ['.next/**', 'node_modules/**'],
   },
-  {
-    files: ['**/*.ts', '**/*.tsx', '**/*.js', '**/*.jsx'],
-    rules: {
-      ...pluginNext.configs.recommended.rules,
-      ...pluginNext.configs['core-web-vitals'].rules,
-    },
-  },
+  ...compat.extends('next/core-web-vitals', 'next/typescript'),
 ]
