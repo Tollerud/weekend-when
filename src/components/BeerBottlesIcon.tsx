@@ -5,7 +5,7 @@ import { createPortal } from 'react-dom'
 import { motion, useAnimation } from 'framer-motion'
 
 const HOLD_DURATION_MS = 600
-const FILL_DURATION_S = 1.8
+const FILL_DURATION_S = 3.2
 
 interface BeerBottlesIconProps {
   className?: string
@@ -34,8 +34,14 @@ export default function BeerBottlesIcon({ className, style }: BeerBottlesIconPro
     }, HOLD_DURATION_MS)
   }
 
-  const handlePointerUp = () => clearHoldTimer()
-  const handlePointerLeave = () => clearHoldTimer()
+  const handlePointerUp = () => {
+    clearHoldTimer()
+    setShowBeerFill(false)
+  }
+  const handlePointerLeave = () => {
+    clearHoldTimer()
+    setShowBeerFill(false)
+  }
 
   useEffect(() => {
     let loopTimer: number | undefined
@@ -144,15 +150,14 @@ export default function BeerBottlesIcon({ className, style }: BeerBottlesIconPro
         initial={{ opacity: 1 }}
       >
         <motion.div
-          className="absolute bottom-0 left-0 right-0 w-full origin-bottom"
-          style={{
-            background: 'linear-gradient(to top, #b45309 0%, #d97706 35%, #f59e0b 55%, #fef3c7 78%, #f5f5f4 90%, #e7e5e4 100%)',
-            boxShadow: 'inset 0 -20px 40px rgba(0,0,0,0.1)',
-          }}
+          className="absolute bottom-0 left-0 right-0 w-full origin-bottom flex flex-col-reverse"
           initial={{ height: 0 }}
           animate={{ height: '100vh' }}
           transition={{ duration: FILL_DURATION_S, ease: 'easeOut' }}
-        />
+        >
+          <div className="w-full flex-[0_0_85%]" style={{ backgroundColor: '#f59e0b' }} />
+          <div className="w-full flex-[0_0_15%]" style={{ backgroundColor: '#fef3c7' }} />
+        </motion.div>
       </motion.div>,
       document.body
     )
