@@ -9,7 +9,7 @@ A real-time weekend countdown app with Oslo-local time logic, dynamic hero title
 - 🎨 Dark/light mode support
 - 📱 Responsive design
 - 🚀 Deployed on Vercel
- - 🍻 Friday bar suggestions with nearby recommendations
+- 🍻 Friday bar suggestions with nearby recommendations
 
 ## Tech Stack
 
@@ -18,29 +18,45 @@ A real-time weekend countdown app with Oslo-local time logic, dynamic hero title
 - **Luxon** (timezone-safe date/time handling)
 - **TailwindCSS** (styling)
 - **Jest** (testing)
+- **ESLint** (linting)
 
-## Friday Bar Suggestions
+## Friday Bar Finder
 
-On Fridays from **15:00** (user’s local time) the app shows a **“Find bars nearby”** button that opens a modal with nearby bar suggestions. This uses the [Geoapify Places API](https://www.geoapify.com/places-api) and the browser’s geolocation API:
+On Fridays from **12:00** (noon, user’s local time) the app shows a **“Find bars nearby”** button that opens a modal with nearby bar suggestions. The feature uses the browser’s geolocation API and two place APIs:
 
-- No location is requested until the button is clicked.
-- Up to **5 bars** are shown initially, with a **“Show more”** option to expand to the full list (up to 20 API results).
+- **Primary:** [Google Places API (New)](https://developers.google.com/maps/documentation/places/web-service/overview) — `places:searchNearby` for bars, pubs, wine bars, night clubs, karaoke, and bowling alleys within 1 km.
+- **Fallback:** If Google returns 429 (quota exceeded), the app automatically falls back to the [Geoapify Places API](https://www.geoapify.com/places-api) when a Geoapify API key is configured.
+
+### Bar finder behaviour
+
+- No location is requested until the user clicks the button.
+- **Location caching:** Results are reused if the user hasn’t moved more than **250 m** since the last fetch, to avoid unnecessary API calls when reopening the modal.
+- Up to **20** places are fetched; **5** are shown initially with a **“Show more”** option to expand.
+- Place types map to emojis (e.g. wine bar → 🍷, night club → 💃, karaoke → 🎤, bar/pub → 🍺).
 - The feature is localized for all supported languages.
 
 ### Configuration
 
-Add the following environment variable (for example in Vercel project settings):
+**Required (primary API):**
+
+```bash
+NEXT_PUBLIC_GOOGLE_PLACES_API_KEY=your_google_places_api_key_here
+```
+
+**Optional (fallback when Google quota is exceeded):**
 
 ```bash
 NEXT_PUBLIC_GEOAPIFY_API_KEY=your_geoapify_api_key_here
 ```
 
-### Testing
+Add these in your environment (e.g. Vercel project settings or `.env.local`).
 
-To test the bar suggestions without waiting for Friday, use the testing route:
+### Testing the bar finder
 
-- Visit `/testing` in the app.
-- The **Find bars** button and modal are always available there (subject to geolocation permission and a valid API key).
+To try the bar finder without waiting for Friday:
+
+- Visit **`/testing`** in the app.
+- The **Find bars** button and modal are always available there (subject to geolocation permission and a valid Google Places API key).
 
 ## Development
 
@@ -51,12 +67,33 @@ npm install
 # Run development server
 npm run dev
 
+# Run lint
+npm run lint
+
 # Run tests
 npm test
+
+# Run tests in watch mode
+npm run test:watch
 
 # Build for production
 npm run build
 ```
+
+## Tests
+
+The project uses **Jest** with React Testing Library. Unit tests live next to the code they cover (e.g. `src/services/__tests__/timeEngine.test.ts`). Run the full suite with `npm test` or use `npm run test:watch` during development.
+
+## CI (Lint and Test)
+
+A GitHub Actions workflow runs on every **push** and **pull request** to `main`:
+
+| Job   | Command        | Description                    |
+|-------|----------------|--------------------------------|
+| Lint  | `npm run lint` | ESLint over the codebase      |
+| Test  | `npm test -- --ci` | Jest in CI mode (single run) |
+
+The workflow uses a reusable action (`.github/actions/setup-node`) that sets up Node.js 20 and runs `npm ci`. Both jobs must pass for the workflow to succeed.
 
 ## Deployment
 
