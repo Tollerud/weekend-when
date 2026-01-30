@@ -1,7 +1,8 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useState, useRef } from 'react'
 import { DateTime } from 'luxon'
+import JSConfetti from 'js-confetti'
 import { getAppState, type AppState } from '@/services/timeEngine'
 import { useLanguage } from '@/contexts/LanguageContext'
 import HeroTitle from '@/components/HeroTitle'
@@ -28,8 +29,14 @@ export default function TestingPage() {
   })
   
   const [isDark, setIsDark] = useState(false)
+  const jsConfettiRef = useRef<JSConfetti | null>(null)
   
   useEffect(() => {
+    // Initialize JSConfetti instance (only once per page)
+    if (!jsConfettiRef.current) {
+      jsConfettiRef.current = new JSConfetti()
+    }
+    
     // Check system preference on mount
     const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches
     setIsDark(prefersDark)
@@ -103,6 +110,25 @@ export default function TestingPage() {
           </div>
           <div className="mt-4 text-sm dark:text-gray-400 text-gray-600">
             <p>Current test time: {DateTime.fromFormat(`${selectedDate} ${selectedTime}`, 'yyyy-MM-dd HH:mm', { zone: 'Europe/Oslo' }).toFormat('EEEE, MMMM d, yyyy HH:mm')} (Europe/Oslo)</p>
+          </div>
+          <div className="mt-6">
+            <button
+              type="button"
+              onClick={() => {
+                const emojis = ['🍺', '🍾', '🥂', '🍹', '🍻', '🎉']
+                if (!jsConfettiRef.current) {
+                  jsConfettiRef.current = new JSConfetti()
+                }
+                if (jsConfettiRef.current) {
+                  jsConfettiRef.current.addConfetti({
+                    emojis,
+                  })
+                }
+              }}
+              className="inline-flex items-center justify-center px-4 py-2 rounded-md bg-blue-600 text-white text-sm font-medium hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 focus:ring-offset-gray-900"
+            >
+              Test confetti
+            </button>
           </div>
         </div>
         
