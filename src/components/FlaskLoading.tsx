@@ -8,12 +8,13 @@ const FLASK_PATH =
 const PATH_TRANSFORM =
   'translate(-972.000000, -580.000000) translate(468.905439, 528.969240) translate(743.594561, 1121.030760) rotate(-16.000000) translate(-743.594561, -1121.030760)'
 
-const VIEW_HEIGHT = 2079
 const VIEW_WIDTH = 585
+const VIEW_HEIGHT = 2079
+const FILL_DURATION = 1.5
 
 interface FlaskLoadingProps {
   className?: string
-  /** Height in CSS units; width scales to match flask aspect */
+  /** Height in px; width scales to match flask aspect */
   size?: number
 }
 
@@ -33,47 +34,26 @@ export default function FlaskLoading({ className, size = 120 }: FlaskLoadingProp
         className="overflow-visible"
       >
         <defs>
-          <clipPath id="flask-clip">
+          <clipPath id="flask-fill-clip">
             <g transform={PATH_TRANSFORM}>
               <path d={FLASK_PATH} />
             </g>
           </clipPath>
-          <linearGradient
-            id="flask-liquid"
-            x1="0%"
-            y1="100%"
-            x2="0%"
-            y2="0%"
-          >
-            <stop offset="0%" stopColor="#f59e0b" stopOpacity="0.95" />
-            <stop offset="50%" stopColor="#fbbf24" stopOpacity="0.9" />
-            <stop offset="100%" stopColor="#fcd34d" stopOpacity="0.85" />
-          </linearGradient>
         </defs>
 
-        {/* Liquid fill (clipped to flask shape) */}
-        <g clipPath="url(#flask-clip)">
+        {/* Color fills from bottom over 1.5s (clipped to flask shape) */}
+        <g clipPath="url(#flask-fill-clip)">
           <motion.rect
             x={0}
             width={VIEW_WIDTH}
-            fill="url(#flask-liquid)"
+            fill="#FFFF00"
             initial={{ y: VIEW_HEIGHT, height: 0 }}
-            animate={{
-              y: 0,
-              height: VIEW_HEIGHT,
-            }}
+            animate={{ y: 0, height: VIEW_HEIGHT }}
             transition={{
-              duration: 1.4,
-              ease: 'easeInOut',
-              repeat: Infinity,
-              repeatType: 'reverse',
+              duration: FILL_DURATION,
+              ease: 'easeOut',
             }}
           />
-        </g>
-
-        {/* Flask outline */}
-        <g transform={PATH_TRANSFORM} fill="#FFFF00" fillRule="nonzero">
-          <path d={FLASK_PATH} />
         </g>
       </svg>
     </div>
