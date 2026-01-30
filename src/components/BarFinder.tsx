@@ -20,6 +20,11 @@ type GooglePlacesResponse = {
   places?: GooglePlace[]
 }
 
+type LocationSnapshot = {
+  latitude: number
+  longitude: number
+}
+
 interface Bar {
   id: string
   name: string
@@ -74,6 +79,8 @@ function isFridayAfterThree(now: DateTime) {
   return now.weekday === 5 && now.hour >= 12 && now.hour < 24
 }
 
+const LOCATION_REFRESH_DISTANCE_METERS = 250
+
 export default function BarFinder() {
   const { t } = useLanguage()
   const pathname = usePathname() || ''
@@ -83,6 +90,7 @@ export default function BarFinder() {
   const [bars, setBars] = useState<Bar[]>([])
   const [showAll, setShowAll] = useState(false)
   const [usingFallback, setUsingFallback] = useState(false)
+  const [lastFetchLocation, setLastFetchLocation] = useState<LocationSnapshot | null>(null)
 
   const now = DateTime.local()
   const isTestingRoute = pathname.startsWith('/testing')
@@ -94,20 +102,7 @@ export default function BarFinder() {
     setIsOpen(true)
     setShowAll(false)
 
-    // Only load once per open session
-    if (bars.length > 0 || isLoading) return
-
-    const apiKey = process.env.NEXT_PUBLIC_GOOGLE_PLACES_API_KEY
-    if (!apiKey) {
-      if (process.env.NODE_ENV === 'development') {
-        // eslint-disable-next-line no-console
-        console.error(
-          '[BarFinder] NEXT_PUBLIC_GOOGLE_PLACES_API_KEY is not set. Unable to call Google Places API.'
-        )
-      }
-      setError(t.bars.error)
-      return
-    }
+    if (isLoading) return
 
     if (typeof window === 'undefined' || !('geolocation' in navigator)) {
       if (process.env.NODE_ENV === 'development') {
@@ -125,6 +120,34 @@ export default function BarFinder() {
       async (position) => {
         try {
           const { latitude, longitude } = position.coords
+
+          const canReuseBars =
+            bars.length > 0 &&
+            lastFetchLocation &&
+            haversineDistanceMeters(
+              lastFetchLocation.latitude,
+              lastFetchLocation.longitude,
+              latitude,
+              longitude
+            ) < LOCATION_REFRESH_DISTANCE_METERS
+
+          if (canReuseBars) {
+            setIsLoading(false)
+            return
+          }
+
+          const apiKey = process.env.NEXT_PUBLIC_GOOGLE_PLACES_API_KEY
+          if (!apiKey) {
+            if (process.env.NODE_ENV === 'development') {
+              // eslint-disable-next-line no-console
+              console.error(
+                '[BarFinder] NEXT_PUBLIC_GOOGLE_PLACES_API_KEY is not set. Unable to call Google Places API.'
+              )
+            }
+            setError(t.bars.error)
+            setIsLoading(false)
+            return
+          }
 
           const body = {
             includedTypes: ['bar', 'pub', 'wine_bar', 'night_club', 'karaoke', 'bowling_alley'],
@@ -252,6 +275,7 @@ export default function BarFinder() {
 
                 setBars(mappedBars)
                 setUsingFallback(true)
+                setLastFetchLocation({ latitude, longitude })
                 return
               } catch {
                 setError(t.bars.quotaError)
@@ -318,6 +342,7 @@ export default function BarFinder() {
 
           setBars(mappedBars)
           setUsingFallback(false)
+          setLastFetchLocation({ latitude, longitude })
         } catch {
           setError(t.bars.error)
           setBars([])
