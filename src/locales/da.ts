@@ -3,7 +3,7 @@ export const translations = {
     holdOut: 'Hold ud!',
     veryClose: 'Meget tæt på!',
     notLongNow: 'Ikke længe nu 😳',
-    preBeer: 'Det er tilladt med en lille for-øl nu 🤫',
+    preBeer: 'En lille for-øl nu? 🤫',
     itsWeekend: 'Det er weekend! 🍻',
     whatAreYouDoing: 'Hvad laver du her?',
     dreading: 'Gyser du?',

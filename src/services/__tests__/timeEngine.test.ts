@@ -41,13 +41,13 @@ describe('timeEngine', () => {
     it('should return "Det er lov med en liten før-øl nå" on Friday 15:00-15:59', () => {
       const now = osloTime(2024, 1, 19, 15) // Friday 15:00
       const state = getAppState(now, t)
-      expect(state.heroTitle).toBe('Det er lov med en liten før-øl nå')
+      expect(state.heroTitle).toBe('Ei litta før-øl nå? 🤫')
     })
     
     it('should return "Det er lov med en liten før-øl nå" on Friday 15:59', () => {
       const now = osloTime(2024, 1, 19, 15, 59) // Friday 15:59
       const state = getAppState(now, t)
-      expect(state.heroTitle).toBe('Det er lov med en liten før-øl nå')
+      expect(state.heroTitle).toBe('Ei litta før-øl nå? 🤫')
     })
     
     it('should return "Det er helg! 🍻" on Friday 16:00+', () => {
