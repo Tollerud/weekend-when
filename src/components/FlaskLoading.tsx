@@ -10,7 +10,7 @@ const PATH_TRANSFORM =
 
 const VIEW_WIDTH = 585
 const VIEW_HEIGHT = 2079
-const FILL_DURATION = 1.5
+const FILL_DURATION = 3
 
 interface FlaskLoadingProps {
   className?: string

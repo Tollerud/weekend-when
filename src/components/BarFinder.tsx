@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { usePathname } from 'next/navigation'
 import { useLanguage } from '@/contexts/LanguageContext'
 import { DateTime } from 'luxon'
@@ -87,10 +87,12 @@ function isFridayAfterThree(now: DateTime) {
 }
 
 const LOCATION_REFRESH_DISTANCE_METERS = 250
+const MIN_LOADING_MS_FOR_TESTING = 3000
 
 export default function BarFinder() {
   const { t } = useLanguage()
   const pathname = usePathname() || ''
+  const loadingStartRef = useRef<number | null>(null)
   const [isOpen, setIsOpen] = useState(false)
   const [isLoading, setIsLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -102,6 +104,21 @@ export default function BarFinder() {
   const now = DateTime.local()
   const isTestingRoute = pathname.startsWith('/testing')
   const enabled = isTestingRoute || isFridayAfterThree(now)
+
+  const endLoading = () => {
+    if (!isTestingRoute) {
+      setIsLoading(false)
+      return
+    }
+    const start = loadingStartRef.current ?? 0
+    const elapsed = Date.now() - start
+    const delay = Math.max(0, MIN_LOADING_MS_FOR_TESTING - elapsed)
+    if (delay > 0) {
+      setTimeout(() => setIsLoading(false), delay)
+    } else {
+      setIsLoading(false)
+    }
+  }
 
   const handleOpen = () => {
     if (!enabled) return
@@ -121,6 +138,7 @@ export default function BarFinder() {
     }
 
     setIsLoading(true)
+    loadingStartRef.current = Date.now()
     setError(null)
 
     navigator.geolocation.getCurrentPosition(
@@ -139,7 +157,7 @@ export default function BarFinder() {
             ) < LOCATION_REFRESH_DISTANCE_METERS
 
           if (canReuseBars) {
-            setIsLoading(false)
+            endLoading()
             return
           }
 
@@ -152,7 +170,7 @@ export default function BarFinder() {
               )
             }
             setError(t.bars.error)
-            setIsLoading(false)
+            endLoading()
             return
           }
 
@@ -200,6 +218,7 @@ export default function BarFinder() {
                 setError(t.bars.quotaError)
                 setBars([])
                 setUsingFallback(false)
+                endLoading()
                 return
               }
 
@@ -278,17 +297,20 @@ export default function BarFinder() {
                   setError(t.bars.quotaError)
                   setBars([])
                   setUsingFallback(true)
+                  endLoading()
                   return
                 }
 
                 setBars(mappedBars)
                 setUsingFallback(true)
                 setLastFetchLocation({ latitude, longitude })
+                endLoading()
                 return
               } catch {
                 setError(t.bars.quotaError)
                 setBars([])
                 setUsingFallback(false)
+                endLoading()
                 return
               }
             }
@@ -297,6 +319,7 @@ export default function BarFinder() {
             setError(t.bars.error)
             setBars([])
             setUsingFallback(false)
+            endLoading()
             return
           }
 
@@ -350,6 +373,7 @@ export default function BarFinder() {
             setError(t.bars.error)
             setBars([])
             setUsingFallback(false)
+            endLoading()
             return
           }
 
@@ -361,11 +385,11 @@ export default function BarFinder() {
           setBars([])
           setUsingFallback(false)
         } finally {
-          setIsLoading(false)
+          endLoading()
         }
       },
       () => {
-        setIsLoading(false)
+        endLoading()
         setBars([])
         setError(t.bars.error)
       },
