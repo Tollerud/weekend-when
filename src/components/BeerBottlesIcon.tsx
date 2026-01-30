@@ -19,6 +19,23 @@ const BUBBLES = [
   { size: 4, left: '88%', delay: 0.6, shade: 'dark' as const },
   { size: 6, left: '35%', delay: 0.15, shade: 'light' as const },
   { size: 8, left: '72%', delay: 0.45, shade: 'base' as const },
+  { size: 5, left: '5%', delay: 0.3, shade: 'dark' as const },
+  { size: 7, left: '22%', delay: 0.55, shade: 'light' as const },
+  { size: 3, left: '38%', delay: 0.08, shade: 'base' as const },
+  { size: 9, left: '52%', delay: 0.42, shade: 'dark' as const },
+  { size: 6, left: '68%', delay: 0.18, shade: 'light' as const },
+  { size: 4, left: '82%', delay: 0.48, shade: 'base' as const },
+  { size: 8, left: '95%', delay: 0.62, shade: 'dark' as const },
+  { size: 5, left: '8%', delay: 0.12, shade: 'light' as const },
+  { size: 10, left: '42%', delay: 0.28, shade: 'base' as const },
+  { size: 4, left: '58%', delay: 0.52, shade: 'dark' as const },
+  { size: 7, left: '75%', delay: 0.05, shade: 'light' as const },
+  { size: 6, left: '92%', delay: 0.38, shade: 'base' as const },
+  { size: 5, left: '15%', delay: 0.65, shade: 'dark' as const },
+  { size: 8, left: '32%', delay: 0.22, shade: 'light' as const },
+  { size: 4, left: '48%', delay: 0.45, shade: 'base' as const },
+  { size: 7, left: '65%', delay: 0.15, shade: 'dark' as const },
+  { size: 5, left: '85%', delay: 0.58, shade: 'light' as const },
 ]
 
 interface BeerBottlesIconProps {
