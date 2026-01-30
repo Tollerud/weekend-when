@@ -14,7 +14,7 @@ function generateBubbles(count: number) {
   return Array.from({ length: count }, () => ({
     size: Math.floor(Math.random() * 8) + 3,
     left: `${Math.random() * 100}%`,
-    delay: Math.random() * 0.7,
+    delay: Math.random() * BUBBLE_RISE_DURATION_S,
     shade: SHADES[Math.floor(Math.random() * SHADES.length)],
   }))
 }
@@ -194,7 +194,7 @@ export default function BeerBottlesIcon({ className, style }: BeerBottlesIconPro
                     duration: BUBBLE_RISE_DURATION_S,
                     delay: bubble.delay,
                     repeat: Infinity,
-                    repeatDelay: 0.05,
+                    repeatDelay: 0,
                   }}
                 />
               )
