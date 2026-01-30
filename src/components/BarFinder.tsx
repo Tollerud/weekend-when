@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { usePathname } from 'next/navigation'
 import { useLanguage } from '@/contexts/LanguageContext'
 import { DateTime } from 'luxon'
+import FlaskLoading from '@/components/FlaskLoading'
 
 type GooglePlace = {
   displayName?: {
@@ -417,7 +418,12 @@ export default function BarFinder() {
             </div>
 
             {isLoading && (
-              <p className="text-sm text-gray-700 dark:text-gray-200">{t.bars.loading}</p>
+              <div className="flex flex-col items-center gap-3 py-4">
+                <FlaskLoading size={100} />
+                <p className="text-sm text-gray-700 dark:text-gray-200">
+                  {t.bars.loading}
+                </p>
+              </div>
             )}
 
             {!isLoading && error && (
