@@ -14,6 +14,12 @@ type GooglePlace = {
   }
   primaryType?: string
   types?: string[]
+  currentOpeningHours?: {
+    openNow?: boolean
+  }
+  regularOpeningHours?: {
+    openNow?: boolean
+  }
 }
 
 type GooglePlacesResponse = {
@@ -152,6 +158,7 @@ export default function BarFinder() {
           const body = {
             includedTypes: ['bar', 'pub', 'wine_bar', 'night_club', 'karaoke', 'bowling_alley'],
             maxResultCount: 20,
+            openNow: true,
             locationRestriction: {
               circle: {
                 center: {
@@ -180,7 +187,7 @@ export default function BarFinder() {
               'Content-Type': 'application/json',
               'X-Goog-Api-Key': apiKey,
               'X-Goog-FieldMask':
-                'places.displayName,places.formattedAddress,places.location,places.primaryType,places.types',
+                'places.displayName,places.formattedAddress,places.location,places.primaryType,places.types,places.currentOpeningHours',
             },
             body: JSON.stringify(body),
           })
@@ -293,7 +300,12 @@ export default function BarFinder() {
           }
 
           const data = (await res.json()) as GooglePlacesResponse
-          const places = data.places ?? []
+          const places = (data.places ?? []).filter((place) => {
+            const openNow =
+              place.currentOpeningHours?.openNow === true ||
+              place.regularOpeningHours?.openNow === true
+            return openNow
+          })
 
           const mappedBars: Bar[] = places.reduce<Bar[]>((acc, place, index) => {
             const name = place.displayName?.text?.trim() || ''
