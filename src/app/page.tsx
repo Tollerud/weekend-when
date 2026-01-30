@@ -131,7 +131,7 @@ export default function Home() {
                 emojis: emojis,
               })
             }
-          }, 10000) // Every 10 seconds
+          }, 5000) // Every 10 seconds
         }
       } else if (day !== 5 || hour !== 16) {
         // Reset the trigger when it's no longer Friday 16:00
