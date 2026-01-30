@@ -26,11 +26,16 @@ function getBrowserDateTime(): DateTime {
   return DateTime.now()
 }
 
+/** Use UTC for initial render so server and client match (avoids hydration error #418). */
+function getInitialDateTime(): DateTime {
+  return DateTime.now().setZone('UTC')
+}
+
 export default function Home() {
   const { t } = useLanguage()
   const [state, setState] = useState<AppState>(() => {
-    // Initialize with current browser timezone
-    const now = getBrowserDateTime()
+    // Must match server: use UTC so server and client render the same initial text
+    const now = getInitialDateTime()
     return getAppState(now, t)
   })
   

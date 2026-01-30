@@ -1,7 +1,25 @@
 'use client'
 
-import { useEffect } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { motion, useAnimation } from 'framer-motion'
+
+const HOLD_DURATION_MS = 600
+const FILL_DURATION_S = 3.2
+const BUBBLE_RISE_DURATION_S = 2
+
+const SHADES = ['light', 'base', 'dark'] as const
+
+function generateBubbles(count: number) {
+  return Array.from({ length: count }, () => ({
+    size: Math.floor(Math.random() * 8) + 3,
+    left: `${Math.random() * 100}%`,
+    delay: Math.random() * BUBBLE_RISE_DURATION_S,
+    shade: SHADES[Math.floor(Math.random() * SHADES.length)],
+  }))
+}
+
+const BUBBLES = generateBubbles(100)
 
 interface BeerBottlesIconProps {
   className?: string
@@ -12,6 +30,32 @@ export default function BeerBottlesIcon({ className, style }: BeerBottlesIconPro
   const controlsLeft = useAnimation()
   const controlsRight = useAnimation()
   const controlsWhite = useAnimation()
+  const holdTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const [showBeerFill, setShowBeerFill] = useState(false)
+
+  const clearHoldTimer = () => {
+    if (holdTimerRef.current) {
+      clearTimeout(holdTimerRef.current)
+      holdTimerRef.current = null
+    }
+  }
+
+  const handlePointerDown = () => {
+    clearHoldTimer()
+    holdTimerRef.current = setTimeout(() => {
+      holdTimerRef.current = null
+      setShowBeerFill(true)
+    }, HOLD_DURATION_MS)
+  }
+
+  const handlePointerUp = () => {
+    clearHoldTimer()
+    setShowBeerFill(false)
+  }
+  const handlePointerLeave = () => {
+    clearHoldTimer()
+    setShowBeerFill(false)
+  }
 
   useEffect(() => {
     let loopTimer: number | undefined
@@ -110,17 +154,74 @@ export default function BeerBottlesIcon({ className, style }: BeerBottlesIconPro
     }
   }, [controlsLeft, controlsRight, controlsWhite])
 
+  const beerFillOverlay =
+    typeof document !== 'undefined' &&
+    showBeerFill &&
+    createPortal(
+      <motion.div
+        className="fixed inset-0 z-[9999] pointer-events-none"
+        aria-hidden
+        initial={{ opacity: 1 }}
+      >
+        <motion.div
+          className="absolute bottom-0 left-0 right-0 w-full origin-bottom flex flex-col-reverse"
+          initial={{ height: 0 }}
+          animate={{ height: '100vh' }}
+          transition={{ duration: FILL_DURATION_S, ease: 'easeOut' }}
+        >
+          <div className="relative w-full flex-[0_0_85%] overflow-hidden" style={{ backgroundColor: '#f59e0b' }}>
+            {BUBBLES.map((bubble, i) => {
+              const bg =
+                bubble.shade === 'light'
+                  ? '#fbbf24'
+                  : bubble.shade === 'dark'
+                    ? '#ea580c'
+                    : 'rgba(255,255,255,0.25)'
+              return (
+                <motion.div
+                  key={i}
+                  className="absolute rounded-full"
+                  style={{
+                    left: bubble.left,
+                    bottom: 0,
+                    width: bubble.size,
+                    height: bubble.size,
+                    backgroundColor: bg,
+                  }}
+                  initial={{ y: 0, opacity: 0.8 }}
+                  animate={{ y: '-120vh', opacity: 0.5 }}
+                  transition={{
+                    duration: BUBBLE_RISE_DURATION_S,
+                    delay: bubble.delay,
+                    repeat: Infinity,
+                    repeatDelay: 0,
+                  }}
+                />
+              )
+            })}
+          </div>
+          <div className="w-full flex-[0_0_15%]" style={{ backgroundColor: '#fef3c7' }} />
+        </motion.div>
+      </motion.div>,
+      document.body
+    )
+
   return (
-    <motion.svg
-      width="1444"
-      height="1454"
-      viewBox="0 0 1444 1454"
-      xmlns="http://www.w3.org/2000/svg"
-      className={className}
-      style={{ ...style, overflow: 'visible' }}
-      role="img"
-      aria-label="Beer Bottles"
-    >
+    <>
+      <motion.svg
+        width="1444"
+        height="1454"
+        viewBox="0 0 1444 1454"
+        xmlns="http://www.w3.org/2000/svg"
+        className={className}
+        style={{ ...style, overflow: 'visible', touchAction: 'manipulation' }}
+        role="img"
+        aria-label="Beer Bottles"
+        onPointerDown={handlePointerDown}
+        onPointerUp={handlePointerUp}
+        onPointerLeave={handlePointerLeave}
+        onPointerCancel={handlePointerUp}
+      >
       <title>Beer Bottles</title>
       <g id="Page-1" stroke="none" strokeWidth="1" fill="none" fillRule="evenodd">
         <g id="Beer-Bottles" transform="translate(0.724520, 0.955145)" fillRule="nonzero">
@@ -166,6 +267,8 @@ export default function BeerBottlesIcon({ className, style }: BeerBottlesIconPro
         </g>
       </g>
     </motion.svg>
+      {beerFillOverlay}
+    </>
   )
 }
 
