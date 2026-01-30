@@ -116,8 +116,13 @@ function getHeroTitle(now: DateTime, t: Translations): string {
     return t.heroTitle.itsWeekend
   }
   
-  // Friday 06:00-15:59
-  if (day === 5 && hour >= 6 && hour < 16) {
+  // Friday 15:00-15:59 – pre-beer hour
+  if (day === 5 && hour >= 15 && hour < 16) {
+    return t.heroTitle.preBeer
+  }
+  
+  // Friday 06:00-14:59
+  if (day === 5 && hour >= 6 && hour < 15) {
     return t.heroTitle.notLongNow
   }
   

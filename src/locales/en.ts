@@ -3,6 +3,7 @@ export const translations = {
     holdOut: 'Hold out!',
     veryClose: 'Very Soon!',
     notLongNow: 'Not long now 😳',
+    preBeer: "It's allowed with a pre-beer now 🤫",
     itsWeekend: "It's weekend! 🍻",
     whatAreYouDoing: 'What are you doing here?',
     dreading: 'Are you dreading it?',

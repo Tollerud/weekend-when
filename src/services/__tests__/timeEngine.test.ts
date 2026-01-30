@@ -32,16 +32,22 @@ describe('timeEngine', () => {
       expect(state.heroTitle).toBe('Veldig nære!')
     })
     
-    it('should return "Ikke lenge igjen nå 😳" on Friday 06:00-15:59', () => {
+    it('should return "Ikke lenge igjen nå 😳" on Friday 06:00-14:59', () => {
       const now = osloTime(2024, 1, 19, 10) // Friday 10:00
       const state = getAppState(now, t)
       expect(state.heroTitle).toBe('Ikke lenge igjen nå 😳')
     })
     
-    it('should return "Ikke lenge igjen nå 😳" on Friday 15:59', () => {
+    it('should return "Det er lov med en liten før-øl nå" on Friday 15:00-15:59', () => {
+      const now = osloTime(2024, 1, 19, 15) // Friday 15:00
+      const state = getAppState(now, t)
+      expect(state.heroTitle).toBe('Det er lov med en liten før-øl nå')
+    })
+    
+    it('should return "Det er lov med en liten før-øl nå" on Friday 15:59', () => {
       const now = osloTime(2024, 1, 19, 15, 59) // Friday 15:59
       const state = getAppState(now, t)
-      expect(state.heroTitle).toBe('Ikke lenge igjen nå 😳')
+      expect(state.heroTitle).toBe('Det er lov med en liten før-øl nå')
     })
     
     it('should return "Det er helg! 🍻" on Friday 16:00+', () => {

@@ -3,6 +3,7 @@ export const translations = {
     holdOut: 'Kestä!',
     veryClose: 'Hyvin lähellä!',
     notLongNow: 'Ei kauaa enää 😳',
+    preBeer: 'Saa ottaa pieni ennakko-olut nyt 🤫',
     itsWeekend: 'On viikonloppu! 🍻',
     whatAreYouDoing: 'Mitä sinä täällä teet?',
     dreading: 'Pelkäätkö sitä?',
