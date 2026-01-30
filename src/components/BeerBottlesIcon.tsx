@@ -6,6 +6,20 @@ import { motion, useAnimation } from 'framer-motion'
 
 const HOLD_DURATION_MS = 600
 const FILL_DURATION_S = 3.2
+const BUBBLE_RISE_DURATION_S = 2
+
+const BUBBLES = [
+  { size: 6, left: '12%', delay: 0, shade: 'light' as const },
+  { size: 10, left: '28%', delay: 0.2, shade: 'dark' as const },
+  { size: 4, left: '45%', delay: 0.4, shade: 'base' as const },
+  { size: 8, left: '62%', delay: 0.1, shade: 'light' as const },
+  { size: 5, left: '78%', delay: 0.35, shade: 'dark' as const },
+  { size: 7, left: '18%', delay: 0.5, shade: 'base' as const },
+  { size: 9, left: '55%', delay: 0.25, shade: 'light' as const },
+  { size: 4, left: '88%', delay: 0.6, shade: 'dark' as const },
+  { size: 6, left: '35%', delay: 0.15, shade: 'light' as const },
+  { size: 8, left: '72%', delay: 0.45, shade: 'base' as const },
+]
 
 interface BeerBottlesIconProps {
   className?: string
@@ -155,7 +169,37 @@ export default function BeerBottlesIcon({ className, style }: BeerBottlesIconPro
           animate={{ height: '100vh' }}
           transition={{ duration: FILL_DURATION_S, ease: 'easeOut' }}
         >
-          <div className="w-full flex-[0_0_85%]" style={{ backgroundColor: '#f59e0b' }} />
+          <div className="relative w-full flex-[0_0_85%] overflow-hidden" style={{ backgroundColor: '#f59e0b' }}>
+            {BUBBLES.map((bubble, i) => {
+              const bg =
+                bubble.shade === 'light'
+                  ? '#fbbf24'
+                  : bubble.shade === 'dark'
+                    ? '#ea580c'
+                    : 'rgba(255,255,255,0.25)'
+              return (
+                <motion.div
+                  key={i}
+                  className="absolute rounded-full"
+                  style={{
+                    left: bubble.left,
+                    bottom: 0,
+                    width: bubble.size,
+                    height: bubble.size,
+                    backgroundColor: bg,
+                  }}
+                  initial={{ y: 0, opacity: 0.8 }}
+                  animate={{ y: '-120vh', opacity: 0.5 }}
+                  transition={{
+                    duration: BUBBLE_RISE_DURATION_S,
+                    delay: bubble.delay,
+                    repeat: Infinity,
+                    repeatDelay: 0.05,
+                  }}
+                />
+              )
+            })}
+          </div>
           <div className="w-full flex-[0_0_15%]" style={{ backgroundColor: '#fef3c7' }} />
         </motion.div>
       </motion.div>,
