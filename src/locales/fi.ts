@@ -15,6 +15,7 @@ export const translations = {
     countdownTo1600: 'kunnes kello on 16:00.',
     countdownToLillelørdag: 'kunnes on pikkulauantai 🥳',
     countdownToHelg: 'kunnes viikonloppu 🍾',
+    countdownToEaster: 'kunnes pääsiäinen 🐣',
     itsJust: 'On vain',
     saturdayBeer: 'On lauantai, ota olut 🍻',
     approachingMonday: 'Maanantai lähestyy 😭',

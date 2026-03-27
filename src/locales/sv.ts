@@ -15,6 +15,7 @@ export const translations = {
     countdownTo1600: 'tills klockan är 16:00.',
     countdownToLillelørdag: 'tills det är lillördag 🥳',
     countdownToHelg: 'tills helg 🍾',
+    countdownToEaster: 'tills påsk 🐣',
     itsJust: 'Det är bara',
     saturdayBeer: 'Det är lördag, ta dig en öl 🍻',
     approachingMonday: 'Måndagen närmar sig 😭',

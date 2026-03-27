@@ -15,6 +15,7 @@ export const translations = {
     countdownTo1600: 'until 4:00 PM.',
     countdownToLillelørdag: 'until little Saturday 🥳',
     countdownToHelg: "until it's weekend 🍾",
+    countdownToEaster: 'until easter 🐣',
     itsJust: "It's only",
     saturdayBeer: "It's Saturday, have a beer 🍻",
     approachingMonday: 'Monday is approaching 😭',

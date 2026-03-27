@@ -173,7 +173,8 @@ function getPrimaryMessage(now: DateTime, t: Translations): string {
     const time = getTimeUntil1600(now)
     const countdown = formatCountdown(time.hours, time.minutes, time.seconds, t)
     if (isoDate === '2026-03-27') {
-      return `${t.message.itsJust} ${countdown} til påske 🐣`
+      const easterCountdownSuffix = (t.message as Record<string, string>).countdownToEaster ?? t.message.countdownToHelg
+      return `${t.message.itsJust} ${countdown} ${easterCountdownSuffix}`
     }
     return `${t.message.itsJust} ${countdown} ${t.message.countdownToHelg}`
   }
