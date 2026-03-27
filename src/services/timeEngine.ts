@@ -1,12 +1,15 @@
 import { DateTime } from 'luxon'
 
+import { getFridayCountdownSuffixKey, resolveMessageSuffix } from './customDayMessages'
+import type { Translations } from '../types/translations'
+
 export interface AppState {
   heroTitle: string
   message: string
   fridayMessage?: string
 }
 
-export type Translations = typeof import('../locales/no').translations
+export type { Translations }
 
 interface TimeUnits {
   hours: number
@@ -172,11 +175,8 @@ function getPrimaryMessage(now: DateTime, t: Translations): string {
   if (day === 5 && hour >= 6 && hour < 16) {
     const time = getTimeUntil1600(now)
     const countdown = formatCountdown(time.hours, time.minutes, time.seconds, t)
-    if (isoDate === '2026-03-27') {
-      const easterCountdownSuffix = (t.message as Record<string, string>).countdownToEaster ?? t.message.countdownToHelg
-      return `${t.message.itsJust} ${countdown} ${easterCountdownSuffix}`
-    }
-    return `${t.message.itsJust} ${countdown} ${t.message.countdownToHelg}`
+    const suffix = resolveMessageSuffix(t.message, getFridayCountdownSuffixKey(isoDate))
+    return `${t.message.itsJust} ${countdown} ${suffix}`
   }
   
   // Monday-Thursday 16:00-23:59
