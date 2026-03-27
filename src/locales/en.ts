@@ -25,6 +25,9 @@ export const translations = {
   fridayCountdown: {
     itsHelgOm: 'Weekend in',
   },
+  languageSelector: {
+    chooseTitle: 'Choose language',
+  },
   holidayRegion: {
     chooseTitle: 'Choose holidays',
     sameAsLanguage: 'Same as language',

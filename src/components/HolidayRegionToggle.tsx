@@ -71,11 +71,14 @@ export default function HolidayRegionToggle({
                 setRegionOverride(null)
                 setIsOpen(false)
               }}
-              className={`w-full text-left px-4 py-2.5 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors text-sm dark:text-gray-200 text-gray-900 ${
+              className={`w-full text-left px-4 py-2.5 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors flex items-center gap-2 text-sm dark:text-gray-200 text-gray-900 ${
                 regionOverride === null ? 'bg-gray-100 dark:bg-gray-700' : ''
               }`}
             >
-              {t.holidayRegion.sameAsLanguage}
+              <span className="text-xl" aria-hidden>
+                🌍
+              </span>
+              <span>{t.holidayRegion.sameAsLanguage}</span>
             </button>
             {HOLIDAY_COUNTRY_OPTIONS.map(({ code, flag }) => (
               <button
