@@ -16,6 +16,7 @@ export const translations = {
     countdownToLillelørdag: 'kunnes on pikkulauantai 🥳',
     countdownToHelg: 'kunnes viikonloppu 🍾',
     countdownToEaster: 'kunnes pääsiäinen 🐣',
+    countdownUntilHoliday: 'kunnes {holiday}',
     itsJust: 'On vain',
     saturdayBeer: 'On lauantai, ota olut 🍻',
     approachingMonday: 'Maanantai lähestyy 😭',
@@ -23,6 +24,10 @@ export const translations = {
   },
   fridayCountdown: {
     itsHelgOm: 'Viikonloppu',
+  },
+  holidayRegion: {
+    chooseTitle: 'Valitse juhlapyhät',
+    sameAsLanguage: 'Kuten kieli',
   },
   footer: {
     tollerudProject: 'A Tollerud Project.',

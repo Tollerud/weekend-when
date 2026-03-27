@@ -1,5 +1,8 @@
 import { DateTime } from 'luxon'
 
+import { holidayEmoji } from '../lib/holidayEmojis'
+import { holidayLabelInCountdown } from '../lib/holidayLabel'
+import type { HolidayEntry } from '../lib/holidayTypes'
 import { getFridayCountdownSuffixKey, resolveMessageSuffix } from './customDayMessages'
 import type { Translations } from '../types/translations'
 
@@ -9,7 +12,17 @@ export interface AppState {
   fridayMessage?: string
 }
 
+export interface GetAppStateOptions {
+  /** Public holiday for today’s date (Nager.Date), if any. */
+  holidayForToday?: HolidayEntry
+  /** Earliest public holiday strictly after today (same calendar zone as `now`). Used for countdown copy. */
+  nextHolidayAfterToday?: { date: string } & HolidayEntry
+  /** ISO country code (NO, SE, …) for flag emoji on national days. */
+  holidayCountryCode?: string
+}
+
 export type { Translations }
+export type { HolidayEntry } from '../lib/holidayTypes'
 
 interface TimeUnits {
   hours: number
@@ -29,6 +42,28 @@ function formatUnit(value: number, singular: string, plural: string): string {
 /**
  * Formats countdown time with grammar
  */
+function formatHolidayCountdownSuffix(
+  t: Translations,
+  label: string,
+  nameEn: string,
+  countryCode: string,
+): string {
+  const normalized = holidayLabelInCountdown(label)
+  const emoji = holidayEmoji(nameEn, countryCode)
+  const phrase = emoji ? `${normalized} ${emoji}` : normalized
+  return t.message.countdownUntilHoliday.replace('{holiday}', phrase)
+}
+
+/** Whole calendar days from `fromIso` to `toIso` (yyyy-MM-dd). */
+function calendarDaysBetween(fromIso: string, toIso: string): number {
+  const a = DateTime.fromISO(fromIso).startOf('day')
+  const b = DateTime.fromISO(toIso).startOf('day')
+  return Math.round(b.diff(a, 'days').as('days'))
+}
+
+/** Prefer “til {next holiday}” over default / lillelørdag when the next day off is soon (same vibe as the countdown to 16:00). */
+const NEXT_HOLIDAY_COUNTDOWN_MAX_DAYS = 60
+
 function formatCountdown(hours: number, minutes: number, seconds: number, t: Translations): string {
   const parts: string[] = []
   
@@ -146,10 +181,16 @@ function getHeroTitle(now: DateTime, t: Translations): string {
 /**
  * Gets the primary status message
  */
-function getPrimaryMessage(now: DateTime, t: Translations): string {
+function getPrimaryMessage(now: DateTime, t: Translations, options?: GetAppStateOptions): string {
   const day = now.weekday // 1 = Monday, 7 = Sunday
   const hour = now.hour
   const isoDate = now.toISODate()
+  const cc = (options?.holidayCountryCode ?? 'NO').toUpperCase()
+  const todayEntry = options?.holidayForToday
+  const holidaySuffix =
+    todayEntry?.label?.trim()
+      ? formatHolidayCountdownSuffix(t, todayEntry.label.trim(), todayEntry.nameEn || todayEntry.label, cc)
+      : undefined
   
   // Night message (00:00-05:59)
   if (hour >= 0 && hour < 6) {
@@ -175,8 +216,14 @@ function getPrimaryMessage(now: DateTime, t: Translations): string {
   if (day === 5 && hour >= 6 && hour < 16) {
     const time = getTimeUntil1600(now)
     const countdown = formatCountdown(time.hours, time.minutes, time.seconds, t)
-    const suffix = resolveMessageSuffix(t.message, getFridayCountdownSuffixKey(isoDate))
-    return `${t.message.itsJust} ${countdown} ${suffix}`
+    const customKey = getFridayCountdownSuffixKey(isoDate)
+    if (customKey) {
+      return `${t.message.itsJust} ${countdown} ${resolveMessageSuffix(t.message, customKey)}`
+    }
+    if (holidaySuffix) {
+      return `${t.message.itsJust} ${countdown} ${holidaySuffix}`
+    }
+    return `${t.message.itsJust} ${countdown} ${t.message.countdownToHelg}`
   }
   
   // Monday-Thursday 16:00-23:59
@@ -189,11 +236,23 @@ function getPrimaryMessage(now: DateTime, t: Translations): string {
   const time = getTimeUntil1600(now)
   const countdown = formatCountdown(time.hours, time.minutes, time.seconds, t)
   
+  if (holidaySuffix) {
+    return `${t.message.itsJust} ${countdown} ${holidaySuffix}`
+  }
+
+  const next = options?.nextHolidayAfterToday
+  if (next && isoDate) {
+    const daysUntil = calendarDaysBetween(isoDate, next.date)
+    if (daysUntil > 0 && daysUntil <= NEXT_HOLIDAY_COUNTDOWN_MAX_DAYS) {
+      return `${t.message.itsJust} ${countdown} ${formatHolidayCountdownSuffix(t, next.label, next.nameEn || next.label, cc)}`
+    }
+  }
+
   // Wednesday gets special suffix
   if (day === 3) {
     return `${t.message.itsJust} ${countdown} ${t.message.countdownToLillelørdag}`
   }
-  
+
   // Default countdown
   return `${t.message.itsJust} ${countdown} ${t.message.countdownTo1600}`
 }
@@ -234,10 +293,10 @@ function getFridayMessage(now: DateTime, t: Translations): string | undefined {
 /**
  * Main function to get app state based on the provided time
  */
-export function getAppState(now: DateTime, t: Translations): AppState {
+export function getAppState(now: DateTime, t: Translations, options?: GetAppStateOptions): AppState {
   return {
     heroTitle: getHeroTitle(now, t),
-    message: getPrimaryMessage(now, t),
+    message: getPrimaryMessage(now, t, options),
     fridayMessage: getFridayMessage(now, t),
   }
 }

@@ -5,6 +5,10 @@ import { DateTime } from 'luxon'
 import JSConfetti from 'js-confetti'
 import { getAppState, type AppState } from '@/services/timeEngine'
 import { useLanguage } from '@/contexts/LanguageContext'
+import { useHolidayRegionCountry } from '@/hooks/useHolidayRegionCountry'
+import { useNationalHolidays } from '@/hooks/useNationalHolidays'
+import { findNextHolidayAfter } from '@/lib/holidayUtils'
+import HolidayRegionToggle from '@/components/HolidayRegionToggle'
 import HeroTitle from '@/components/HeroTitle'
 import MessageDisplay from '@/components/MessageDisplay'
 import FridayCountdown from '@/components/FridayCountdown'
@@ -12,7 +16,8 @@ import BeerBottlesIcon from '@/components/BeerBottlesIcon'
 import BarFinder from '@/components/BarFinder'
 
 export default function TestingPage() {
-  const { t } = useLanguage()
+  const { t, language } = useLanguage()
+  const holidayRegion = useHolidayRegionCountry(language)
   const [selectedDate, setSelectedDate] = useState(() => {
     const now = DateTime.now().setZone('Europe/Oslo')
     return now.toFormat('yyyy-MM-dd')
@@ -22,7 +27,14 @@ export default function TestingPage() {
     const now = DateTime.now().setZone('Europe/Oslo')
     return now.toFormat('HH:mm')
   })
-  
+
+  const selectedYear = Number.parseInt(selectedDate.slice(0, 4), 10)
+  const holidayByDate = useNationalHolidays(
+    holidayRegion.effectiveCountry,
+    language,
+    Number.isFinite(selectedYear) ? selectedYear : undefined,
+  )
+
   const [state, setState] = useState<AppState>(() => {
     const now = DateTime.now().setZone('Europe/Oslo')
     return getAppState(now, t)
@@ -68,13 +80,20 @@ export default function TestingPage() {
       )
       
       if (dateTime.isValid) {
-        const newState = getAppState(dateTime, t)
+        const iso = dateTime.toISODate()
+        const holidayToday = iso ? holidayByDate[iso] : undefined
+        const nextHoliday = iso ? findNextHolidayAfter(iso, holidayByDate) : undefined
+        const newState = getAppState(dateTime, t, {
+          holidayForToday: holidayToday,
+          nextHolidayAfterToday: nextHoliday,
+          holidayCountryCode: holidayRegion.effectiveCountry,
+        })
         setState(newState)
       }
     }
     
     updateState()
-  }, [selectedDate, selectedTime, t])
+  }, [selectedDate, selectedTime, t, holidayByDate, holidayRegion.effectiveCountry])
   
   return (
     <main className="min-h-screen flex flex-col items-center dark:bg-gray-900 bg-gray-50 transition-colors duration-200">
@@ -144,7 +163,13 @@ export default function TestingPage() {
         </div>
       </div>
       
-      <div className="w-full flex justify-end mb-4 px-8">
+      <div className="w-full flex justify-end gap-2 mb-4 px-8">
+        <HolidayRegionToggle
+          language={language}
+          t={t}
+          regionOverride={holidayRegion.regionOverride}
+          setRegionOverride={holidayRegion.setRegionOverride}
+        />
         <button
           onClick={() => setIsDark(!isDark)}
           className="p-3 rounded-full dark:bg-gray-800 bg-gray-200 dark:text-white text-gray-900 hover:opacity-80 transition-opacity"

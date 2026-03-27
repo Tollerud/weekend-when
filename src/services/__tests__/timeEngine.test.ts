@@ -82,6 +82,28 @@ describe('timeEngine', () => {
       expect(state.message).toContain('til det er lillelørdag 🥳')
       expect(state.message).toContain('Det er bare')
     })
+
+    it('should use next upcoming holiday within 60 days instead of default on Tuesday (e.g. advent)', () => {
+      const now = osloTime(2026, 11, 24, 12, 38) // Tuesday
+      const state = getAppState(now, t, {
+        nextHolidayAfterToday: { date: '2026-12-25', label: 'Første juledag', nameEn: 'Christmas Day' },
+        holidayCountryCode: 'NO',
+      })
+      expect(state.message).toContain('til første juledag')
+      expect(state.message).toContain('🎄')
+      expect(state.message).not.toContain('til klokken er 16:00')
+    })
+
+    it('should use next upcoming holiday within 60 days instead of lillelørdag on Wednesday', () => {
+      const now = osloTime(2026, 11, 25, 12, 0) // Wednesday — same season as Christmas countdown
+      const state = getAppState(now, t, {
+        nextHolidayAfterToday: { date: '2026-12-25', label: 'Første juledag', nameEn: 'Christmas Day' },
+        holidayCountryCode: 'NO',
+      })
+      expect(state.message).toContain('til første juledag')
+      expect(state.message).toContain('🎄')
+      expect(state.message).not.toContain('lillelørdag')
+    })
     
     it('should return countdown message on Monday-Thursday 06:00-15:59', () => {
       const now = osloTime(2024, 1, 15, 10) // Monday 10:00
@@ -101,6 +123,25 @@ describe('timeEngine', () => {
       const state = getAppState(now, t)
       expect(state.message).toContain('til helg 🍾')
       expect(state.message).toContain('Det er bare')
+    })
+
+    it('should use national holiday suffix when provided for weekday countdown', () => {
+      const monday = osloTime(2024, 5, 13, 10) // Monday 10:00
+      const state = getAppState(monday, t, {
+        holidayForToday: { label: 'Test Holiday', nameEn: 'Test Holiday' },
+        holidayCountryCode: 'NO',
+      })
+      expect(state.message).toContain('til test holiday')
+      expect(state.message).toContain('Det er bare')
+    })
+
+    it('should prefer custom day message over holiday on Friday', () => {
+      const now = osloTime(2026, 3, 27, 10) // Good Friday / custom Easter copy
+      const state = getAppState(now, t, {
+        holidayForToday: { label: 'Some API Holiday', nameEn: 'Good Friday' },
+        holidayCountryCode: 'NO',
+      })
+      expect(state.message).toContain('til påske 🐣')
     })
     
     it('should return "Ta deg en velfortjent øl" on Friday 16:00+', () => {

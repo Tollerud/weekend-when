@@ -5,6 +5,10 @@ import { DateTime } from 'luxon'
 import JSConfetti from 'js-confetti'
 import { getAppState, type AppState } from '@/services/timeEngine'
 import { useLanguage } from '@/contexts/LanguageContext'
+import { useHolidayRegionCountry } from '@/hooks/useHolidayRegionCountry'
+import { useNationalHolidays } from '@/hooks/useNationalHolidays'
+import HolidayRegionToggle from '@/components/HolidayRegionToggle'
+import { findNextHolidayAfter } from '@/lib/holidayUtils'
 import HeroTitle from '@/components/HeroTitle'
 import MessageDisplay from '@/components/MessageDisplay'
 import FridayCountdown from '@/components/FridayCountdown'
@@ -32,7 +36,9 @@ function getInitialDateTime(): DateTime {
 }
 
 export default function Home() {
-  const { t } = useLanguage()
+  const { t, language } = useLanguage()
+  const holidayRegion = useHolidayRegionCountry(language)
+  const holidayByDate = useNationalHolidays(holidayRegion.effectiveCountry, language)
   const [state, setState] = useState<AppState>(() => {
     // Must match server: use UTC so server and client render the same initial text
     const now = getInitialDateTime()
@@ -75,7 +81,14 @@ export default function Home() {
     // Update state every second
     const tick = () => {
       const now = getBrowserDateTime()
-      const newState = getAppState(now, t)
+      const iso = now.toISODate()
+      const holidayToday = iso ? holidayByDate[iso] : undefined
+      const nextHoliday = iso ? findNextHolidayAfter(iso, holidayByDate) : undefined
+      const newState = getAppState(now, t, {
+        holidayForToday: holidayToday,
+        nextHolidayAfterToday: nextHoliday,
+        holidayCountryCode: holidayRegion.effectiveCountry,
+      })
       setState(newState)
       
       // Check if it's Friday between 16:00 and 17:00
@@ -158,7 +171,7 @@ export default function Home() {
         confettiIntervalRef.current = null
       }
     }
-  }, [t])
+  }, [t, holidayByDate, holidayRegion.effectiveCountry])
   
   return (
     <main className="min-h-screen flex flex-col items-center dark:bg-gray-900 bg-gray-50 transition-colors duration-200">
@@ -176,6 +189,12 @@ export default function Home() {
       
       <div className="w-full flex justify-end gap-2 mb-4 px-8">
         <LanguageToggle />
+        <HolidayRegionToggle
+          language={language}
+          t={t}
+          regionOverride={holidayRegion.regionOverride}
+          setRegionOverride={holidayRegion.setRegionOverride}
+        />
         <button
           onClick={() => setIsDark(!isDark)}
           className="p-3 rounded-full dark:bg-gray-800 bg-gray-200 dark:text-white text-gray-900 hover:opacity-80 transition-opacity"

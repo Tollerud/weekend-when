@@ -16,6 +16,7 @@ export const translations = {
     countdownToLillelørdag: 'tills det är lillördag 🥳',
     countdownToHelg: 'tills helg 🍾',
     countdownToEaster: 'tills påsk 🐣',
+    countdownUntilHoliday: 'tills {holiday}',
     itsJust: 'Det är bara',
     saturdayBeer: 'Det är lördag, ta dig en öl 🍻',
     approachingMonday: 'Måndagen närmar sig 😭',
@@ -23,6 +24,10 @@ export const translations = {
   },
   fridayCountdown: {
     itsHelgOm: 'Helg om',
+  },
+  holidayRegion: {
+    chooseTitle: 'Välj helgdagar',
+    sameAsLanguage: 'Samma som språk',
   },
   footer: {
     tollerudProject: 'A Tollerud Project.',
