@@ -146,6 +146,7 @@ function getHeroTitle(now: DateTime, t: Translations): string {
 function getPrimaryMessage(now: DateTime, t: Translations): string {
   const day = now.weekday // 1 = Monday, 7 = Sunday
   const hour = now.hour
+  const isoDate = now.toISODate()
   
   // Night message (00:00-05:59)
   if (hour >= 0 && hour < 6) {
@@ -171,6 +172,9 @@ function getPrimaryMessage(now: DateTime, t: Translations): string {
   if (day === 5 && hour >= 6 && hour < 16) {
     const time = getTimeUntil1600(now)
     const countdown = formatCountdown(time.hours, time.minutes, time.seconds, t)
+    if (isoDate === '2026-03-27') {
+      return `${t.message.itsJust} ${countdown} til påske 🐣`
+    }
     return `${t.message.itsJust} ${countdown} ${t.message.countdownToHelg}`
   }
   
