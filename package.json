@@ -11,6 +11,7 @@
     "test:watch": "jest --watch"
   },
   "dependencies": {
+    "@tollerud/footer": "^1.1.1",
     "framer-motion": "^12.29.2",
     "js-confetti": "^0.13.0",
     "luxon": "^3.4.4",
