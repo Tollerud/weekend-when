@@ -1,0 +1,16 @@
+---
+description: Commit git changes after completing substantive edits in this repo
+alwaysApply: true
+---
+
+# Git: commit after changes
+
+When you finish a task that **modifies tracked files** (code, config, locales, etc.) in this project:
+
+1. **Commit** those changes with `git add` and `git commit`, unless the user explicitly asked **not** to commit or to leave changes uncommitted.
+2. Use a **clear message** (what changed and why in plain language).
+3. If there is **nothing to commit** (working tree clean), say so briefly—do not fabricate a commit.
+
+Do **not** commit secrets, `.env.local`, or other ignored sensitive files. Respect `.gitignore`.
+
+Trivial follow-ups (e.g. only fixing a typo the user will squash) may be batched with the user’s preference; default is to commit when the task is done.
