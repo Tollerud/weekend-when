@@ -10,6 +10,19 @@ A real-time weekend countdown app with Oslo-local time logic, dynamic hero title
 - 📱 Responsive design
 - 🚀 Deployed on Vercel
 - 🍻 Friday bar suggestions with nearby recommendations
+- 📆 Public holidays (optional countdown copy) via [Nager.Date](https://date.nager.at/)
+
+## Public holidays
+
+The app can show **“til …”** lines tied to **public holidays** for Norway, Sweden, Denmark, Finland, or Iceland. Data comes from the free **[Nager.Date](https://date.nager.at/)** API (no API key).
+
+### How it works in this repo
+
+- **Server route:** `GET /api/holidays` — Next.js proxies Nager’s `GET /api/v3/PublicHolidays/{year}/{countryCode}` for `year` and `year + 1`, merges the results, and caches responses (long `revalidate` window).
+- **Query parameters:** `country` (ISO-3166 alpha-2: `NO`, `SE`, `DK`, `FI`, `IS`), `year` (optional; defaults to current UTC year), `locale` — `local` uses each holiday’s `localName`, `en` uses English `name` for labels.
+- **Client:** The UI loads holiday maps through that route; users can pick a **holiday region** (📆) independently of UI language. Holiday **flag emojis** for national days use the selected country.
+
+There is **no** Calendarific or other paid holiday key required for this feature.
 
 ## Tech Stack
 
