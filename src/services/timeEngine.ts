@@ -61,6 +61,14 @@ function calendarDaysBetween(fromIso: string, toIso: string): number {
   return Math.round(b.diff(a, 'days').as('days'))
 }
 
+/** Whole calendar days from now until Saturday 00:00 (weekend start). */
+function calendarDaysUntilWeekendStart(now: DateTime): number {
+  const today = now.startOf('day')
+  const daysUntilSaturday = (6 - now.weekday + 7) % 7
+  const saturdayStart = today.plus({ days: daysUntilSaturday })
+  return Math.round(saturdayStart.diff(today, 'days').as('days'))
+}
+
 /** Prefer “til {next holiday}” over default / lillelørdag when the next day off is soon (same vibe as the countdown to 16:00). */
 const NEXT_HOLIDAY_COUNTDOWN_MAX_DAYS = 60
 
@@ -243,7 +251,13 @@ function getPrimaryMessage(now: DateTime, t: Translations, options?: GetAppState
   const next = options?.nextHolidayAfterToday
   if (next && isoDate) {
     const daysUntil = calendarDaysBetween(isoDate, next.date)
-    if (daysUntil > 0 && daysUntil <= NEXT_HOLIDAY_COUNTDOWN_MAX_DAYS) {
+    const daysUntilWeekend = calendarDaysUntilWeekendStart(now)
+    const holidayComesBeforeWeekend = daysUntil < daysUntilWeekend
+    if (
+      daysUntil > 0 &&
+      daysUntil <= NEXT_HOLIDAY_COUNTDOWN_MAX_DAYS &&
+      holidayComesBeforeWeekend
+    ) {
       return `${t.message.itsJust} ${countdown} ${formatHolidayCountdownSuffix(t, next.label, next.nameEn || next.label, cc)}`
     }
   }

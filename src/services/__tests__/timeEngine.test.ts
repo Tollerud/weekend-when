@@ -83,8 +83,8 @@ describe('timeEngine', () => {
       expect(state.message).toContain('Det er bare')
     })
 
-    it('should use next upcoming holiday within 60 days instead of default on Tuesday (e.g. advent)', () => {
-      const now = osloTime(2026, 11, 24, 12, 38) // Tuesday
+    it('should use next upcoming holiday within 60 days instead of default when holiday is before weekend', () => {
+      const now = osloTime(2026, 12, 22, 12, 38) // Tuesday
       const state = getAppState(now, t, {
         nextHolidayAfterToday: { date: '2026-12-25', label: 'Første juledag', nameEn: 'Christmas Day' },
         holidayCountryCode: 'NO',
@@ -94,8 +94,8 @@ describe('timeEngine', () => {
       expect(state.message).not.toContain('til klokken er 16:00')
     })
 
-    it('should use next upcoming holiday within 60 days instead of lillelørdag on Wednesday', () => {
-      const now = osloTime(2026, 11, 25, 12, 0) // Wednesday — same season as Christmas countdown
+    it('should use next upcoming holiday within 60 days instead of lillelørdag when holiday is before weekend', () => {
+      const now = osloTime(2026, 12, 23, 12, 0) // Wednesday
       const state = getAppState(now, t, {
         nextHolidayAfterToday: { date: '2026-12-25', label: 'Første juledag', nameEn: 'Christmas Day' },
         holidayCountryCode: 'NO',
@@ -103,6 +103,26 @@ describe('timeEngine', () => {
       expect(state.message).toContain('til første juledag')
       expect(state.message).toContain('🎄')
       expect(state.message).not.toContain('lillelørdag')
+    })
+
+    it('should prefer weekend countdown when next holiday is after the upcoming weekend', () => {
+      const now = osloTime(2026, 11, 26, 12, 0) // Thursday
+      const state = getAppState(now, t, {
+        nextHolidayAfterToday: { date: '2026-11-30', label: 'Mandagsholiday', nameEn: 'Monday Holiday' },
+        holidayCountryCode: 'NO',
+      })
+      expect(state.message).toContain('til klokken er 16:00')
+      expect(state.message).not.toContain('mandagsholiday')
+    })
+
+    it('should use holiday countdown when holiday arrives before the upcoming weekend', () => {
+      const now = osloTime(2026, 11, 24, 12, 0) // Tuesday
+      const state = getAppState(now, t, {
+        nextHolidayAfterToday: { date: '2026-11-26', label: 'Torsdagsholiday', nameEn: 'Thursday Holiday' },
+        holidayCountryCode: 'NO',
+      })
+      expect(state.message).toContain('til torsdagsholiday')
+      expect(state.message).not.toContain('til klokken er 16:00')
     })
     
     it('should return countdown message on Monday-Thursday 06:00-15:59', () => {
