@@ -1,6 +1,6 @@
 # Weekend When
 
-A real-time weekend countdown app with Oslo-local time logic, dynamic hero title, and Friday countdown.
+A real-time weekend countdown app with Oslo-local time logic, dynamic hero title, and Friday countdown. 
 
 ## Features
 
