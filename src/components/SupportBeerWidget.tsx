@@ -12,7 +12,7 @@ export default function SupportBeerWidget() {
 
   return (
     <>
-      <div className="fixed left-4 z-40 flex items-end gap-3 bottom-[calc(env(safe-area-inset-bottom)+7.875rem)] md:bottom-[calc(env(safe-area-inset-bottom)+4.5rem)]">
+      <div className="z-40 flex w-full items-end justify-center gap-3 bg-gray-50 px-4 py-6 pb-[calc(env(safe-area-inset-bottom)+1.5rem)] dark:bg-gray-900 md:fixed md:left-4 md:w-auto md:justify-start md:bg-transparent md:px-0 md:py-0 md:pb-0 md:bottom-[calc(env(safe-area-inset-bottom)+4.5rem)]">
         <button
           type="button"
           onClick={() => setIsModalOpen(true)}
