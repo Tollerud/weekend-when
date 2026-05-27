@@ -351,6 +351,18 @@ export default function TestingPage() {
         <div className="mt-4 flex justify-center">
           <BarFinder />
         </div>
+        {miniWindowSupported && (
+          <div className="flex justify-center">
+            <button
+              onClick={() => void openMiniWindow(state)}
+              className="px-4 py-2 rounded-md border border-gray-300 bg-white text-gray-800 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100 text-sm font-medium hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors"
+              aria-label="Vis bilde i bilde"
+              title="Vis bilde i bilde"
+            >
+              Vis bilde i bilde
+            </button>
+          </div>
+        )}
       </div>
       
       <div className="w-full flex justify-end gap-2 mb-4 px-8">
