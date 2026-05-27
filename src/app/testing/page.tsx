@@ -61,6 +61,32 @@ export default function TestingPage() {
   const jsConfettiRef = useRef<JSConfetti | null>(null)
   const miniWindowRef = useRef<PictureInPictureWindowLike | null>(null)
   const miniWindowConfettiRef = useRef<JSConfetti | null>(null)
+
+  const buildStateForDateTime = (dateTime: DateTime): AppState => {
+    const iso = dateTime.toISODate()
+    const holidayToday = iso ? holidayByDate[iso] : undefined
+    const nextHoliday = iso ? findNextHolidayAfter(iso, holidayByDate) : undefined
+    return getAppState(dateTime, t, {
+      holidayForToday: holidayToday,
+      nextHolidayAfterToday: nextHoliday,
+      holidayCountryCode: holidayRegion.effectiveCountry,
+    })
+  }
+
+  const applySimulationDateTime = (dateTime: DateTime): AppState => {
+    setSelectedDate(dateTime.toFormat('yyyy-MM-dd'))
+    setSelectedTime(dateTime.toFormat('HH:mm'))
+    const nextState = buildStateForDateTime(dateTime)
+    setState(nextState)
+    return nextState
+  }
+
+  const getUpcomingFridayAtHour = (hour: number, minute: number = 0): DateTime => {
+    const now = DateTime.now().setZone('Europe/Oslo')
+    const daysUntilFriday = (5 - now.weekday + 7) % 7
+    const friday = now.plus({ days: daysUntilFriday }).startOf('day')
+    return friday.set({ hour, minute, second: 0, millisecond: 0 })
+  }
   
   useEffect(() => {
     // Initialize JSConfetti instance (only once per page)
@@ -102,7 +128,7 @@ export default function TestingPage() {
     if (countdownEl) countdownEl.textContent = appState.fridayMessage?.trim() || appState.message
   }
 
-  const openMiniWindow = async () => {
+  const openMiniWindow = async (appState?: AppState) => {
     const pipApi = getDocumentPictureInPictureApi()
     if (!pipApi) return
 
@@ -150,7 +176,7 @@ export default function TestingPage() {
         setIsMiniWindowOpen(false)
       })
 
-      renderMiniWindowContent(state)
+      renderMiniWindowContent(appState ?? state)
     } catch {
       // Browser may reject opening without user activation.
     }
@@ -162,6 +188,26 @@ export default function TestingPage() {
     }
     jsConfettiRef.current?.addConfetti({ emojis: CONFETTI_EMOJIS })
     miniWindowConfettiRef.current?.addConfetti({ emojis: CONFETTI_EMOJIS })
+  }
+
+  const simulateFriday1500Now = async () => {
+    const friday1500 = getUpcomingFridayAtHour(15, 0)
+    const nextState = applySimulationDateTime(friday1500)
+    await openMiniWindow(nextState)
+    renderMiniWindowContent(nextState)
+  }
+
+  const moveTo1600AndFireConfetti = () => {
+    const selected = DateTime.fromFormat(
+      `${selectedDate} ${selectedTime}`,
+      'yyyy-MM-dd HH:mm',
+      { zone: 'Europe/Oslo' }
+    )
+    const baseFriday = selected.isValid ? selected : getUpcomingFridayAtHour(15, 0)
+    const friday1600 = baseFriday.set({ hour: 16, minute: 0, second: 0, millisecond: 0 })
+    const nextState = applySimulationDateTime(friday1600)
+    renderMiniWindowContent(nextState)
+    triggerTestConfetti()
   }
   
   useEffect(() => {
@@ -226,6 +272,22 @@ export default function TestingPage() {
             <p>Current test time: {DateTime.fromFormat(`${selectedDate} ${selectedTime}`, 'yyyy-MM-dd HH:mm', { zone: 'Europe/Oslo' }).toFormat('EEEE, MMMM d, yyyy HH:mm')} (Europe/Oslo)</p>
           </div>
           <div className="mt-6">
+            <div className="flex flex-wrap gap-3 mb-3">
+              <button
+                type="button"
+                onClick={() => void simulateFriday1500Now()}
+                className="inline-flex items-center justify-center px-4 py-2 rounded-md bg-emerald-600 text-white text-sm font-medium hover:bg-emerald-700"
+              >
+                Simulate Friday 15:00 now
+              </button>
+              <button
+                type="button"
+                onClick={moveTo1600AndFireConfetti}
+                className="inline-flex items-center justify-center px-4 py-2 rounded-md bg-amber-600 text-white text-sm font-medium hover:bg-amber-700"
+              >
+                Move to 16:00 + fire confetti
+              </button>
+            </div>
             <div className="flex flex-wrap gap-3 mb-3">
               <button
                 type="button"
