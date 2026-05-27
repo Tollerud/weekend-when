@@ -32,16 +32,16 @@ function loadBuyMeCoffeeWidget() {
   if (existing) return
 
   const script = document.createElement('script')
-  script.src = BMC_SCRIPT_SRC
-  script.async = true
-  script.dataset.name = 'BMC-Widget'
-  script.dataset.id = BMC_ID
-  script.dataset.description = 'Support my work'
-  script.dataset.message = 'Hey! Can I please have a beer? 🥹'
-  script.dataset.color = '#FFDD00'
-  script.dataset.position = 'Left'
-  script.dataset.xMargin = '18'
-  script.dataset.yMargin = '18'
+  script.setAttribute('src', BMC_SCRIPT_SRC)
+  script.setAttribute('data-name', 'BMC-Widget')
+  script.setAttribute('data-cfasync', 'false')
+  script.setAttribute('data-id', BMC_ID)
+  script.setAttribute('data-description', 'Support my work')
+  script.setAttribute('data-message', 'Hey! Can I please have a beer? 🥹')
+  script.setAttribute('data-color', '#FFDD00')
+  script.setAttribute('data-position', 'Left')
+  script.setAttribute('data-x_margin', '18')
+  script.setAttribute('data-y_margin', '18')
   document.body.appendChild(script)
 }
 
