@@ -69,7 +69,6 @@ export default function Home() {
   const jsConfettiRef = useRef<JSConfetti | null>(null)
   const miniWindowRef = useRef<PictureInPictureWindowLike | null>(null)
   const miniWindowConfettiRef = useRef<JSConfetti | null>(null)
-  const miniWindowAutoAttemptKeyRef = useRef<string | null>(null)
 
   function renderMiniWindowContent(appState: AppState, isDarkTheme: boolean) {
     const miniWindow = miniWindowRef.current
@@ -236,16 +235,6 @@ export default function Home() {
       const hour = now.hour
       const isMiniWindowTime = day === 5 && hour >= 12 && hour < 17
       setIsFridayMiniWindowTime(isMiniWindowTime)
-
-      if (isMiniWindowTime) {
-        const fridayKey = now.toFormat('yyyy-MM-dd')
-        if (miniWindowAutoAttemptKeyRef.current !== fridayKey && !miniWindowRef.current) {
-          miniWindowAutoAttemptKeyRef.current = fridayKey
-          void openMiniWindow(newState)
-        }
-      } else {
-        miniWindowAutoAttemptKeyRef.current = null
-      }
       
       // Trigger confetti every 10 seconds on Friday between 16:00 and 17:00
       if (day === 5 && hour === 16) {

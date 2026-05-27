@@ -58,7 +58,6 @@ export default function TestingPage() {
   const [isDark, setIsDark] = useState(false)
   const [miniWindowSupported, setMiniWindowSupported] = useState(false)
   const [isMiniWindowOpen, setIsMiniWindowOpen] = useState(false)
-  const [autoOpenArmed, setAutoOpenArmed] = useState(false)
   const [pipStatus, setPipStatus] = useState<string>('')
   const jsConfettiRef = useRef<JSConfetti | null>(null)
   const miniWindowRef = useRef<PictureInPictureWindowLike | null>(null)
@@ -242,44 +241,6 @@ export default function TestingPage() {
     updateState()
   }, [selectedDate, selectedTime, t, holidayByDate, holidayRegion.effectiveCountry, isDark])
 
-  useEffect(() => {
-    if (!miniWindowSupported) return
-
-    const ensureMiniWindowOpenOnSwitch = () => {
-      if (!autoOpenArmed) return
-      if (miniWindowRef.current && !miniWindowRef.current.closed) {
-        setPipStatus('Mini window already open.')
-        setAutoOpenArmed(false)
-        return
-      }
-      void openMiniWindow(state).then((opened) => {
-        if (opened) {
-          setAutoOpenArmed(false)
-        } else {
-          setPipStatus('Still armed: switch again after a user click.')
-        }
-      })
-    }
-
-    const handleVisibilityChange = () => {
-      if (document.visibilityState === 'hidden') {
-        ensureMiniWindowOpenOnSwitch()
-      }
-    }
-
-    const handleWindowBlur = () => {
-      ensureMiniWindowOpenOnSwitch()
-    }
-
-    document.addEventListener('visibilitychange', handleVisibilityChange)
-    window.addEventListener('blur', handleWindowBlur)
-
-    return () => {
-      document.removeEventListener('visibilitychange', handleVisibilityChange)
-      window.removeEventListener('blur', handleWindowBlur)
-    }
-  }, [miniWindowSupported, autoOpenArmed, state])
-  
   return (
     <main className="min-h-screen flex flex-col items-center dark:bg-gray-900 bg-gray-50 transition-colors duration-200">
       <div className="max-w-4xl w-full space-y-8 flex-1 flex flex-col justify-center px-8 pt-8">
@@ -322,7 +283,7 @@ export default function TestingPage() {
                 onClick={() => void simulateFriday1500Now()}
                 className="inline-flex items-center justify-center px-4 py-2 rounded-md bg-emerald-600 text-white text-sm font-medium hover:bg-emerald-700"
               >
-                Simulate Friday 15:00 now
+                Friday 15:00 + open PiP (click here first)
               </button>
               <button
                 type="button"
@@ -333,18 +294,6 @@ export default function TestingPage() {
               </button>
             </div>
             <div className="flex flex-wrap gap-3 mb-3">
-              <button
-                type="button"
-                onClick={() => {
-                  setAutoOpenArmed(true)
-                  setPipStatus('Armed and opening PiP now. Switch window to continue testing.')
-                  void openMiniWindow(state)
-                }}
-                disabled={!miniWindowSupported}
-                className="inline-flex items-center justify-center px-4 py-2 rounded-md bg-fuchsia-600 text-white text-sm font-medium hover:bg-fuchsia-700 disabled:opacity-50 disabled:cursor-not-allowed"
-              >
-                {autoOpenArmed ? 'Auto-open armed' : 'Arm auto-open on next switch'}
-              </button>
               <button
                 type="button"
                 onClick={() => void openMiniWindow()}
@@ -370,10 +319,10 @@ export default function TestingPage() {
               Test confetti (main + mini window)
             </button>
             <p className="mt-3 text-xs dark:text-gray-400 text-gray-600">
-              Tip: set Friday 12:00-16:59 in the controls, open mini window, then use confetti test to simulate 16:00 behavior.
+              Test flow: (1) click the green button to open PiP, (2) switch tab or app — the mini window should stay on top, (3) click amber for 16:00 + confetti.
             </p>
             <p className="mt-1 text-xs dark:text-gray-400 text-gray-600">
-              Note: browser security requires a recent user gesture for PiP; auto-open on switch is best-effort.
+              Browsers cannot open PiP when you switch away; PiP must be opened with a click first. Switching only keeps an already-open mini window visible.
             </p>
             {pipStatus && (
               <p className="mt-2 text-xs dark:text-emerald-300 text-emerald-700">{pipStatus}</p>
