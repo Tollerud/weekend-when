@@ -20,7 +20,7 @@ function isStaticOrInternalPath(pathname: string): boolean {
   return false
 }
 
-export function middleware(request: NextRequest) {
+export function proxy(request: NextRequest) {
   const host = request.headers.get('host') ?? ''
   const pathname = request.nextUrl.pathname
 
