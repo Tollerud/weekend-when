@@ -110,7 +110,7 @@ export default function Home() {
     if (!pipApi) return
 
     try {
-      const miniWindow = await pipApi.requestWindow({ width: 360, height: 240 })
+      const miniWindow = await pipApi.requestWindow({ width: 480, height: 200 })
       miniWindowRef.current = miniWindow
       setIsMiniWindowOpen(true)
 
