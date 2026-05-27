@@ -69,6 +69,7 @@ export default function Home() {
   const jsConfettiRef = useRef<JSConfetti | null>(null)
   const miniWindowRef = useRef<PictureInPictureWindowLike | null>(null)
   const miniWindowConfettiRef = useRef<JSConfetti | null>(null)
+  const isFridayMiniWindowTimeRef = useRef(false)
 
   function renderMiniWindowContent(appState: AppState, isDarkTheme: boolean) {
     const miniWindow = miniWindowRef.current
@@ -214,6 +215,22 @@ export default function Home() {
 
     renderMiniWindowContent(state, isDark)
   }, [isDark, state])
+
+  useEffect(() => {
+    isFridayMiniWindowTimeRef.current = isFridayMiniWindowTime
+  }, [isFridayMiniWindowTime])
+
+  useEffect(() => {
+    const handlePointerDown = () => {
+      if (!miniWindowSupported) return
+      if (!isFridayMiniWindowTimeRef.current) return
+      if (miniWindowRef.current && !miniWindowRef.current.closed) return
+      void openMiniWindow(state)
+    }
+
+    window.addEventListener('pointerdown', handlePointerDown)
+    return () => window.removeEventListener('pointerdown', handlePointerDown)
+  }, [miniWindowSupported, state])
   
   useEffect(() => {
     // Update state every second
@@ -315,18 +332,22 @@ export default function Home() {
         <div className="mt-4 flex justify-center">
           <BarFinder />
         </div>
+        {miniWindowSupported && (
+          <div className="flex justify-center">
+            <button
+              onClick={() => void openMiniWindow(state)}
+              disabled={!isFridayMiniWindowTime}
+              className="px-4 py-2 rounded-md bg-gray-200 text-gray-700 dark:bg-gray-800 dark:text-gray-200 text-sm font-medium hover:opacity-90 transition-opacity disabled:opacity-50 disabled:cursor-not-allowed"
+              aria-label="Vis bilde i bilde"
+              title={isFridayMiniWindowTime ? 'Vis bilde i bilde' : 'Tilgjengelig fredag mellom 12:00 og 17:00'}
+            >
+              Vis bilde i bilde
+            </button>
+          </div>
+        )}
       </div>
       
       <div className="w-full flex justify-end gap-2 mb-4 px-8">
-        {miniWindowSupported && isFridayMiniWindowTime && (
-          <button
-            onClick={() => void openMiniWindow(state)}
-            className="px-3 py-2 rounded-full dark:bg-violet-900 bg-violet-200 dark:text-violet-100 text-violet-900 hover:opacity-80 transition-opacity text-sm font-semibold"
-            aria-label="Open mini countdown window"
-          >
-            {isMiniWindowOpen ? 'Mini-vindu aktivt' : 'Aapne mini-vindu'}
-          </button>
-        )}
         <LanguageToggle />
         <HolidayRegionToggle
           language={language}
