@@ -130,9 +130,9 @@ export default function TestingPage() {
     if (countdownEl) countdownEl.textContent = appState.fridayMessage?.trim() || appState.message
   }
 
-  const openMiniWindow = async (appState?: AppState) => {
+  const openMiniWindow = async (appState?: AppState): Promise<boolean> => {
     const pipApi = getDocumentPictureInPictureApi()
-    if (!pipApi) return
+    if (!pipApi) return false
 
     try {
       const miniWindow = await pipApi.requestWindow({ width: 480, height: 200 })
@@ -180,9 +180,11 @@ export default function TestingPage() {
 
       renderMiniWindowContent(appState ?? state)
       setPipStatus('Mini window opened.')
+      return true
     } catch {
       // Browser may reject opening without user activation.
       setPipStatus('Browser blocked PiP open (needs a fresh user click).')
+      return false
     }
   }
 
@@ -245,12 +247,18 @@ export default function TestingPage() {
 
     const ensureMiniWindowOpenOnSwitch = () => {
       if (!autoOpenArmed) return
-      setAutoOpenArmed(false)
       if (miniWindowRef.current && !miniWindowRef.current.closed) {
         setPipStatus('Mini window already open.')
+        setAutoOpenArmed(false)
         return
       }
-      void openMiniWindow(state)
+      void openMiniWindow(state).then((opened) => {
+        if (opened) {
+          setAutoOpenArmed(false)
+        } else {
+          setPipStatus('Still armed: switch again after a user click.')
+        }
+      })
     }
 
     const handleVisibilityChange = () => {
