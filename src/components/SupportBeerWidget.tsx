@@ -17,7 +17,7 @@ export default function SupportBeerWidget() {
           className="cursor-pointer appearance-none border-0 bg-transparent p-0 text-black dark:text-white"
           aria-label="Open support modal"
         >
-          <svg viewBox="0 0 120 220" className="h-16 w-12 overflow-visible">
+          <svg viewBox="0 0 120 220" className="h-16 w-14 overflow-visible">
             <defs>
               <clipPath id="beer-liquid-mask">
                 <path d="M29 26 Q60 12 91 26 L81 198 Q60 206 39 198 Z" />
