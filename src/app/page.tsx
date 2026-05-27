@@ -332,14 +332,13 @@ export default function Home() {
         <div className="mt-4 flex justify-center">
           <BarFinder />
         </div>
-        {miniWindowSupported && (
+        {miniWindowSupported && isFridayMiniWindowTime && (
           <div className="flex justify-center">
             <button
               onClick={() => void openMiniWindow(state)}
-              disabled={!isFridayMiniWindowTime}
-              className="px-4 py-2 rounded-md bg-gray-200 text-gray-700 dark:bg-gray-800 dark:text-gray-200 text-sm font-medium hover:opacity-90 transition-opacity disabled:opacity-50 disabled:cursor-not-allowed"
+              className="px-4 py-2 rounded-md border border-gray-300 bg-white text-gray-800 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100 text-sm font-medium hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors"
               aria-label="Vis bilde i bilde"
-              title={isFridayMiniWindowTime ? 'Vis bilde i bilde' : 'Tilgjengelig fredag mellom 12:00 og 17:00'}
+              title="Vis bilde i bilde"
             >
               Vis bilde i bilde
             </button>
