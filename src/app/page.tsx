@@ -182,8 +182,10 @@ export default function Home() {
           <BeerBottlesIcon className="w-24 h-24 text-black dark:text-[#ffff00]" style={{ width: '6rem', height: '6rem' }} />
         </div>
         <HeroTitle title={state.heroTitle} />
-        <MessageDisplay message={state.message} />
-        <FridayCountdown message={state.fridayMessage} />
+        <div>
+          <MessageDisplay message={state.message} />
+          <FridayCountdown message={state.fridayMessage} />
+        </div>
         <div className="mt-4 flex justify-center">
           <BarFinder />
         </div>
