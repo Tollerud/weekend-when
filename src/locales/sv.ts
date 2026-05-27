@@ -58,4 +58,17 @@ export const translations = {
     takeMeThere: 'Visa vägen',
     fallbackWarning: 'Vi använder nu en sekundär datakälla. Resultaten kan innehålla barer som är stängda eller nedlagda.',
   },
+  pip: {
+    showButton: 'Visa bild i bild',
+    statusOpened: 'Minifönster öppnat.',
+    statusBlocked: 'Webbläsaren blockerade PiP-öppning (kräver ett nytt klick).',
+    testingSimulateFriday1500: 'Fredag 15:00 + öppna PiP (klicka här först)',
+    testingMoveTo1600: 'Gå till 16:00 + konfetti',
+    testingReopenNow: 'Öppna minifönster igen',
+    testingOpenNow: 'Öppna minifönster nu',
+    testingPushState: 'Skicka aktuell teststatus till minifönstret',
+    testingConfetti: 'Testa konfetti (huvudsida + minifönster)',
+    testingFlow: 'Testflöde: (1) klicka på den gröna knappen för att öppna PiP, (2) byt flik eller app — minifönstret ska ligga kvar överst, (3) klicka den gula för 16:00 + konfetti.',
+    testingLimitNote: 'Webbläsare kan inte öppna PiP automatiskt när du byter bort; PiP måste öppnas med ett klick först. Byte håller bara ett redan öppet minifönster synligt.',
+  },
 }

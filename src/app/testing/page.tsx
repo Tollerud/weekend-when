@@ -15,6 +15,21 @@ import FridayCountdown from '@/components/FridayCountdown'
 import BeerBottlesIcon from '@/components/BeerBottlesIcon'
 import BarFinder from '@/components/BarFinder'
 
+const CONFETTI_EMOJIS = ['🍺', '🍾', '🥂', '🍹', '🍻', '🎉']
+
+type PictureInPictureWindowLike = Window & { document: Document }
+
+type DocumentPictureInPictureApi = {
+  requestWindow(options?: { width?: number; height?: number }): Promise<PictureInPictureWindowLike>
+}
+
+function getDocumentPictureInPictureApi(): DocumentPictureInPictureApi | null {
+  if (typeof window === 'undefined') return null
+  const api = (window as typeof window & { documentPictureInPicture?: DocumentPictureInPictureApi })
+    .documentPictureInPicture
+  return api ?? null
+}
+
 export default function TestingPage() {
   const { t, language } = useLanguage()
   const holidayRegion = useHolidayRegionCountry(language)
@@ -41,13 +56,45 @@ export default function TestingPage() {
   })
   
   const [isDark, setIsDark] = useState(false)
+  const [miniWindowSupported, setMiniWindowSupported] = useState(false)
+  const [isMiniWindowOpen, setIsMiniWindowOpen] = useState(false)
+  const [pipStatus, setPipStatus] = useState<string>('')
   const jsConfettiRef = useRef<JSConfetti | null>(null)
+  const miniWindowRef = useRef<PictureInPictureWindowLike | null>(null)
+  const miniWindowConfettiRef = useRef<JSConfetti | null>(null)
+
+  const buildStateForDateTime = (dateTime: DateTime): AppState => {
+    const iso = dateTime.toISODate()
+    const holidayToday = iso ? holidayByDate[iso] : undefined
+    const nextHoliday = iso ? findNextHolidayAfter(iso, holidayByDate) : undefined
+    return getAppState(dateTime, t, {
+      holidayForToday: holidayToday,
+      nextHolidayAfterToday: nextHoliday,
+      holidayCountryCode: holidayRegion.effectiveCountry,
+    })
+  }
+
+  const applySimulationDateTime = (dateTime: DateTime): AppState => {
+    setSelectedDate(dateTime.toFormat('yyyy-MM-dd'))
+    setSelectedTime(dateTime.toFormat('HH:mm'))
+    const nextState = buildStateForDateTime(dateTime)
+    setState(nextState)
+    return nextState
+  }
+
+  const getUpcomingFridayAtHour = (hour: number, minute: number = 0): DateTime => {
+    const now = DateTime.now().setZone('Europe/Oslo')
+    const daysUntilFriday = (5 - now.weekday + 7) % 7
+    const friday = now.plus({ days: daysUntilFriday }).startOf('day')
+    return friday.set({ hour, minute, second: 0, millisecond: 0 })
+  }
   
   useEffect(() => {
     // Initialize JSConfetti instance (only once per page)
     if (!jsConfettiRef.current) {
       jsConfettiRef.current = new JSConfetti()
     }
+    setMiniWindowSupported(Boolean(getDocumentPictureInPictureApi()))
     
     // Check system preference on mount
     const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches
@@ -69,6 +116,115 @@ export default function TestingPage() {
       document.documentElement.classList.remove('dark')
     }
   }, [isDark])
+
+  const renderMiniWindowContent = (appState: AppState) => {
+    const miniWindow = miniWindowRef.current
+    if (!miniWindow || miniWindow.closed) return
+
+    const doc = miniWindow.document
+    doc.body.className = isDark ? 'theme-dark' : 'theme-light'
+    const titleEl = doc.getElementById('mini-title')
+    const countdownEl = doc.getElementById('mini-countdown')
+    if (titleEl) titleEl.textContent = appState.heroTitle
+    if (countdownEl) countdownEl.textContent = appState.fridayMessage?.trim() || appState.message
+  }
+
+  const openMiniWindow = async (appState?: AppState): Promise<boolean> => {
+    const pipApi = getDocumentPictureInPictureApi()
+    if (!pipApi) return false
+
+    try {
+      const miniWindow = await pipApi.requestWindow({ width: 480, height: 200 })
+      miniWindowRef.current = miniWindow
+      setIsMiniWindowOpen(true)
+
+      miniWindow.document.head.innerHTML = `
+        <style>
+          :root { color-scheme: light dark; }
+          body {
+            margin: 0;
+            font-family: Inter, system-ui, sans-serif;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+          }
+          body.theme-light { background: #f8fafc; color: #111827; }
+          body.theme-dark { background: #111827; color: #f9fafb; }
+          .wrap { text-align: center; padding: 16px; }
+          .title { font-size: 1.25rem; font-weight: 700; margin-bottom: 12px; }
+          .countdown { font-size: 1.65rem; font-weight: 800; line-height: 1.2; }
+          #mini-confetti { position: fixed; inset: 0; pointer-events: none; width: 100%; height: 100%; }
+        </style>
+      `
+
+      miniWindow.document.body.innerHTML = `
+        <canvas id="mini-confetti"></canvas>
+        <div class="wrap">
+          <div id="mini-title" class="title"></div>
+          <div id="mini-countdown" class="countdown"></div>
+        </div>
+      `
+
+      const miniCanvas = miniWindow.document.getElementById('mini-confetti') as HTMLCanvasElement | null
+      if (miniCanvas) {
+        miniWindowConfettiRef.current = new JSConfetti({ canvas: miniCanvas })
+      }
+
+      miniWindow.addEventListener('pagehide', () => {
+        miniWindowRef.current = null
+        miniWindowConfettiRef.current = null
+        setIsMiniWindowOpen(false)
+      })
+
+      renderMiniWindowContent(appState ?? state)
+      setPipStatus(t.pip.statusOpened)
+      return true
+    } catch {
+      // Browser may reject opening without user activation.
+      setPipStatus(t.pip.statusBlocked)
+      return false
+    }
+  }
+
+  const triggerTestConfetti = () => {
+    if (!jsConfettiRef.current) {
+      jsConfettiRef.current = new JSConfetti()
+    }
+    jsConfettiRef.current?.addConfetti({ emojis: CONFETTI_EMOJIS })
+    miniWindowConfettiRef.current?.addConfetti({ emojis: CONFETTI_EMOJIS })
+  }
+
+  useEffect(() => {
+    const handlePointerDown = () => {
+      if (!miniWindowSupported) return
+      if (miniWindowRef.current && !miniWindowRef.current.closed) return
+      void openMiniWindow(state)
+    }
+
+    window.addEventListener('pointerdown', handlePointerDown)
+    return () => window.removeEventListener('pointerdown', handlePointerDown)
+  }, [miniWindowSupported, state])
+
+  const simulateFriday1500Now = async () => {
+    const friday1500 = getUpcomingFridayAtHour(15, 0)
+    const nextState = applySimulationDateTime(friday1500)
+    await openMiniWindow(nextState)
+    renderMiniWindowContent(nextState)
+  }
+
+  const moveTo1600AndFireConfetti = () => {
+    const selected = DateTime.fromFormat(
+      `${selectedDate} ${selectedTime}`,
+      'yyyy-MM-dd HH:mm',
+      { zone: 'Europe/Oslo' }
+    )
+    const baseFriday = selected.isValid ? selected : getUpcomingFridayAtHour(15, 0)
+    const friday1600 = baseFriday.set({ hour: 16, minute: 0, second: 0, millisecond: 0 })
+    const nextState = applySimulationDateTime(friday1600)
+    renderMiniWindowContent(nextState)
+    triggerTestConfetti()
+  }
   
   useEffect(() => {
     // Update state when date or time changes
@@ -89,12 +245,13 @@ export default function TestingPage() {
           holidayCountryCode: holidayRegion.effectiveCountry,
         })
         setState(newState)
+        renderMiniWindowContent(newState)
       }
     }
     
     updateState()
-  }, [selectedDate, selectedTime, t, holidayByDate, holidayRegion.effectiveCountry])
-  
+  }, [selectedDate, selectedTime, t, holidayByDate, holidayRegion.effectiveCountry, isDark])
+
   return (
     <main className="min-h-screen flex flex-col items-center dark:bg-gray-900 bg-gray-50 transition-colors duration-200">
       <div className="max-w-4xl w-full space-y-8 flex-1 flex flex-col justify-center px-8 pt-8">
@@ -131,23 +288,56 @@ export default function TestingPage() {
             <p>Current test time: {DateTime.fromFormat(`${selectedDate} ${selectedTime}`, 'yyyy-MM-dd HH:mm', { zone: 'Europe/Oslo' }).toFormat('EEEE, MMMM d, yyyy HH:mm')} (Europe/Oslo)</p>
           </div>
           <div className="mt-6">
+            <div className="flex flex-wrap gap-3 mb-3">
+              <button
+                type="button"
+                onClick={() => void simulateFriday1500Now()}
+                className="inline-flex items-center justify-center px-4 py-2 rounded-md bg-emerald-600 text-white text-sm font-medium hover:bg-emerald-700"
+              >
+                {t.pip.testingSimulateFriday1500}
+              </button>
+              <button
+                type="button"
+                onClick={moveTo1600AndFireConfetti}
+                className="inline-flex items-center justify-center px-4 py-2 rounded-md bg-amber-600 text-white text-sm font-medium hover:bg-amber-700"
+              >
+                {t.pip.testingMoveTo1600}
+              </button>
+            </div>
+            <div className="flex flex-wrap gap-3 mb-3">
+              <button
+                type="button"
+                onClick={() => void openMiniWindow()}
+                disabled={!miniWindowSupported}
+                className="inline-flex items-center justify-center px-4 py-2 rounded-md bg-violet-600 text-white text-sm font-medium hover:bg-violet-700 disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                {isMiniWindowOpen ? t.pip.testingReopenNow : t.pip.testingOpenNow}
+              </button>
+              <button
+                type="button"
+                onClick={() => renderMiniWindowContent(state)}
+                disabled={!isMiniWindowOpen}
+                className="inline-flex items-center justify-center px-4 py-2 rounded-md bg-slate-600 text-white text-sm font-medium hover:bg-slate-700 disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                {t.pip.testingPushState}
+              </button>
+            </div>
             <button
               type="button"
-              onClick={() => {
-                const emojis = ['🍺', '🍾', '🥂', '🍹', '🍻', '🎉']
-                if (!jsConfettiRef.current) {
-                  jsConfettiRef.current = new JSConfetti()
-                }
-                if (jsConfettiRef.current) {
-                  jsConfettiRef.current.addConfetti({
-                    emojis,
-                  })
-                }
-              }}
+              onClick={triggerTestConfetti}
               className="inline-flex items-center justify-center px-4 py-2 rounded-md bg-blue-600 text-white text-sm font-medium hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 focus:ring-offset-gray-900"
             >
-              Test confetti
+              {t.pip.testingConfetti}
             </button>
+            <p className="mt-3 text-xs dark:text-gray-400 text-gray-600">
+              {t.pip.testingFlow}
+            </p>
+            <p className="mt-1 text-xs dark:text-gray-400 text-gray-600">
+              {t.pip.testingLimitNote}
+            </p>
+            {pipStatus && (
+              <p className="mt-2 text-xs dark:text-emerald-300 text-emerald-700">{pipStatus}</p>
+            )}
           </div>
         </div>
         
@@ -161,6 +351,18 @@ export default function TestingPage() {
         <div className="mt-4 flex justify-center">
           <BarFinder />
         </div>
+        {miniWindowSupported && (
+          <div className="flex justify-center">
+            <button
+              onClick={() => void openMiniWindow(state)}
+              className="inline-flex items-center rounded-full bg-gray-200 px-5 py-2 text-sm font-semibold text-gray-900 shadow-sm transition hover:bg-gray-300 dark:bg-gray-700 dark:text-gray-100 dark:hover:bg-gray-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gray-400 focus-visible:ring-offset-2 focus-visible:ring-offset-transparent"
+              aria-label={t.pip.showButton}
+              title={t.pip.showButton}
+            >
+              {t.pip.showButton}
+            </button>
+          </div>
+        )}
       </div>
       
       <div className="w-full flex justify-end gap-2 mb-4 px-8">
