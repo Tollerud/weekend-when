@@ -235,6 +235,33 @@ export default function TestingPage() {
     
     updateState()
   }, [selectedDate, selectedTime, t, holidayByDate, holidayRegion.effectiveCountry, isDark])
+
+  useEffect(() => {
+    if (!miniWindowSupported) return
+
+    const ensureMiniWindowOpen = () => {
+      if (miniWindowRef.current && !miniWindowRef.current.closed) return
+      void openMiniWindow(state)
+    }
+
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === 'hidden') {
+        ensureMiniWindowOpen()
+      }
+    }
+
+    const handleWindowBlur = () => {
+      ensureMiniWindowOpen()
+    }
+
+    document.addEventListener('visibilitychange', handleVisibilityChange)
+    window.addEventListener('blur', handleWindowBlur)
+
+    return () => {
+      document.removeEventListener('visibilitychange', handleVisibilityChange)
+      window.removeEventListener('blur', handleWindowBlur)
+    }
+  }, [miniWindowSupported, state])
   
   return (
     <main className="min-h-screen flex flex-col items-center dark:bg-gray-900 bg-gray-50 transition-colors duration-200">
