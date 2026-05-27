@@ -20,11 +20,11 @@ export default function SupportBeerWidget() {
           <svg viewBox="0 0 120 220" className="h-16 w-14 overflow-visible">
             <defs>
               <clipPath id="beer-liquid-mask">
-                <path d="M29 26 Q60 12 91 26 L81 198 Q60 206 39 198 Z" />
+                <path d="M24 26 Q60 10 96 26 L84 198 Q60 208 36 198 Z" />
               </clipPath>
             </defs>
             <path
-              d="M18 18 Q60 2 102 18 L88 208 Q60 218 32 208 Z"
+              d="M10 18 Q60 0 110 18 L96 210 Q60 222 24 210 Z"
               fill="none"
               stroke="currentColor"
               strokeWidth="7"
@@ -32,8 +32,8 @@ export default function SupportBeerWidget() {
               strokeLinejoin="round"
             />
             <g clipPath="url(#beer-liquid-mask)">
-              <rect className="beer-fill-anim-svg" x="29" y="24" width="62" height="178" fill="#fb923c" />
-              <rect className="beer-foam-anim-svg" x="29" y="24" width="62" height="14" fill="rgba(254, 243, 199, 0.95)" />
+              <rect className="beer-fill-anim-svg" x="24" y="24" width="72" height="178" fill="#fb923c" />
+              <rect className="beer-foam-anim-svg" x="24" y="24" width="72" height="14" fill="rgba(254, 243, 199, 0.95)" />
             </g>
           </svg>
         </button>
