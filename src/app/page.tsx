@@ -55,25 +55,27 @@ export default function Home() {
     if (!jsConfettiRef.current) {
       jsConfettiRef.current = new JSConfetti()
     }
-    
-    // Check system preference on mount
-    const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches
-    setIsDark(prefersDark)
-    
-    // Listen for changes
-    const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)')
-    const handleChange = (e: MediaQueryListEvent) => setIsDark(e.matches)
-    mediaQuery.addEventListener('change', handleChange)
-    
-    return () => mediaQuery.removeEventListener('change', handleChange)
+
+    // Respect saved user preference first; otherwise use system preference.
+    const savedTheme = window.localStorage.getItem('theme')
+    if (savedTheme === 'dark') {
+      setIsDark(true)
+    } else if (savedTheme === 'light') {
+      setIsDark(false)
+    } else {
+      const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches
+      setIsDark(prefersDark)
+    }
   }, [])
   
   useEffect(() => {
     // Apply dark mode class
     if (isDark) {
       document.documentElement.classList.add('dark')
+      window.localStorage.setItem('theme', 'dark')
     } else {
       document.documentElement.classList.remove('dark')
+      window.localStorage.setItem('theme', 'light')
     }
   }, [isDark])
   
@@ -180,8 +182,10 @@ export default function Home() {
           <BeerBottlesIcon className="w-24 h-24 text-black dark:text-[#ffff00]" style={{ width: '6rem', height: '6rem' }} />
         </div>
         <HeroTitle title={state.heroTitle} />
-        <MessageDisplay message={state.message} />
-        <FridayCountdown message={state.fridayMessage} />
+        <div>
+          <MessageDisplay message={state.message} />
+          <FridayCountdown message={state.fridayMessage} />
+        </div>
         <div className="mt-4 flex justify-center">
           <BarFinder />
         </div>
