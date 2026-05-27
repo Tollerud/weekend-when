@@ -42,7 +42,14 @@ function loadBuyMeCoffeeWidget() {
   script.setAttribute('data-position', 'Right')
   script.setAttribute('data-x_margin', '18')
   script.setAttribute('data-y_margin', '18')
-  document.body.appendChild(script)
+  script.onload = () => {
+    // BMC widget listens for page lifecycle events; when injected dynamically
+    // we re-fire DOMContentLoaded to trigger widget initialization.
+    const event = document.createEvent('Event')
+    event.initEvent('DOMContentLoaded', false, false)
+    window.dispatchEvent(event)
+  }
+  document.head.appendChild(script)
 }
 
 function unloadBuyMeCoffeeWidget() {
