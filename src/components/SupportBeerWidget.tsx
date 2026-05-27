@@ -32,8 +32,16 @@ export default function SupportBeerWidget() {
               strokeLinejoin="round"
             />
             <g clipPath="url(#beer-liquid-mask)">
-              <rect className="beer-fill-anim-svg" x="24" y="24" width="72" height="178" fill="#fb923c" />
-              <rect className="beer-foam-anim-svg" x="24" y="24" width="72" height="14" fill="rgba(254, 243, 199, 0.95)" />
+              <path
+                className="beer-fill-anim-svg"
+                d="M24 198 L24 34 Q60 18 96 34 L96 198 Q60 208 36 198 Z"
+                fill="#fb923c"
+              />
+              <path
+                className="beer-foam-anim-svg"
+                d="M24 44 Q60 30 96 44 L96 54 Q60 42 24 54 Z"
+                fill="rgba(254, 243, 199, 0.95)"
+              />
             </g>
           </svg>
         </button>
