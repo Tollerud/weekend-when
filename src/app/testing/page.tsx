@@ -381,7 +381,7 @@ export default function TestingPage() {
         )}
       </div>
       
-      <div className="w-full flex justify-end gap-2 mb-4 px-8">
+      <div className="w-full flex justify-end gap-2 mb-4 pl-8 pr-4">
         <HolidayRegionToggle
           language={language}
           t={t}

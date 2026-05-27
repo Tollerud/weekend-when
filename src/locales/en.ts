@@ -71,4 +71,7 @@ export const translations = {
     testingFlow: 'Test flow: (1) click the green button to open PiP, (2) switch tab or app — the mini window should stay on top, (3) click amber for 16:00 + confetti.',
     testingLimitNote: 'Browsers cannot open PiP when you switch away; PiP must be opened with a click first. Switching only keeps an already-open mini window visible.',
   },
+  support: {
+    buyMeBeer: 'Do you want to buy me a beer? 🥹',
+  },
 }

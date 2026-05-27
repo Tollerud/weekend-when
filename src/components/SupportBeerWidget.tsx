@@ -1,12 +1,14 @@
 'use client'
 
 import { useState } from 'react'
+import { useLanguage } from '@/contexts/LanguageContext'
 
 const BUY_ME_BEER_IFRAME_URL =
   'https://buymeacoffee.com/widget/page/VLP5DwPC23?color=%23FFDD00&description=Support%20my%20work'
 
 export default function SupportBeerWidget() {
   const [isModalOpen, setIsModalOpen] = useState(false)
+  const { t } = useLanguage()
 
   return (
     <>
@@ -51,7 +53,7 @@ export default function SupportBeerWidget() {
           className="max-w-[150px] cursor-pointer rounded-2xl bg-white px-3 py-2 text-left text-sm font-medium text-gray-900 shadow-lg ring-1 ring-black/10 transition hover:bg-gray-50 dark:bg-gray-800 dark:text-gray-100 dark:ring-white/10 dark:hover:bg-gray-700"
           aria-label="Open support modal"
         >
-          Do you want to buy me a beer? 🥹
+          {t.support.buyMeBeer}
         </button>
       </div>
 

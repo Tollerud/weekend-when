@@ -71,4 +71,7 @@ export const translations = {
     testingFlow: 'Prófunarflæði: (1) smelltu á græna hnappinn til að opna PiP, (2) skiptu um flipa eða app — mini-glugginn á að vera áfram efst, (3) smelltu á gula fyrir 16:00 + konfetti.',
     testingLimitNote: 'Vafrar geta ekki opnað PiP sjálfkrafa þegar þú skiptir í burtu; PiP þarf fyrst að opna með smelli. Skipting heldur aðeins opnum mini-glugga sýnilegum.',
   },
+  support: {
+    buyMeBeer: 'Viltu bjóða mér bjór? 🥹',
+  },
 }

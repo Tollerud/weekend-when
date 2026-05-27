@@ -46,8 +46,10 @@ export default function RootLayout({
     <html lang="no" suppressHydrationWarning className={inter.variable}>
       <body className={inter.className}>
         <CookieConsentClient />
-        <LanguageProvider>{children}</LanguageProvider>
-        <SupportBeerWidget />
+        <LanguageProvider>
+          {children}
+          <SupportBeerWidget />
+        </LanguageProvider>
       </body>
     </html>
   )

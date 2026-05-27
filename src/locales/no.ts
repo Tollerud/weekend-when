@@ -71,4 +71,7 @@ export const translations = {
     testingFlow: 'Testflyt: (1) klikk den grønne knappen for å åpne PiP, (2) bytt fane eller app — mini-vinduet skal bli værende øverst, (3) klikk den gule for 16:00 + konfetti.',
     testingLimitNote: 'Nettlesere kan ikke åpne PiP automatisk når du bytter bort; PiP må åpnes med et klikk først. Bytte holder bare et allerede åpnet mini-vindu synlig.',
   },
+  support: {
+    buyMeBeer: 'Vil du spandere en øl på meg? 🥹',
+  },
 }
