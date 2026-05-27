@@ -48,7 +48,7 @@ export default function SupportBeerWidget() {
         <button
           type="button"
           onClick={() => setIsModalOpen(true)}
-          className="max-w-[210px] rounded-2xl bg-white px-3 py-2 text-left text-sm font-medium text-gray-900 shadow-lg ring-1 ring-black/10 transition hover:bg-gray-50 dark:bg-gray-800 dark:text-gray-100 dark:ring-white/10 dark:hover:bg-gray-700"
+          className="max-w-[150px] cursor-pointer rounded-2xl bg-white px-3 py-2 text-left text-sm font-medium text-gray-900 shadow-lg ring-1 ring-black/10 transition hover:bg-gray-50 dark:bg-gray-800 dark:text-gray-100 dark:ring-white/10 dark:hover:bg-gray-700"
           aria-label="Open support modal"
         >
           Do you want to buy me a beer? 🥹
