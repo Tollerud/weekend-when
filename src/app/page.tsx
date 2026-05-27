@@ -129,9 +129,9 @@ export default function Home() {
           body.theme-light { background: #f8fafc; color: #111827; }
           body.theme-dark { background: #111827; color: #f9fafb; }
           .wrap { text-align: center; padding: 16px; }
-          .title { font-size: 1.05rem; font-weight: 700; margin-bottom: 10px; }
-          .countdown { font-size: 1.35rem; font-weight: 800; line-height: 1.25; }
-          .subtle { opacity: 0.75; margin-top: 8px; font-size: 0.85rem; }
+          .title { font-size: 1.25rem; font-weight: 700; margin-bottom: 12px; }
+          .countdown { font-size: 1.65rem; font-weight: 800; line-height: 1.2; }
+          .subtle { opacity: 0.75; margin-top: 10px; font-size: 0.95rem; }
           #mini-confetti {
             position: fixed;
             inset: 0;

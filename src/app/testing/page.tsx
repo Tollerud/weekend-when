@@ -151,8 +151,8 @@ export default function TestingPage() {
           body.theme-light { background: #f8fafc; color: #111827; }
           body.theme-dark { background: #111827; color: #f9fafb; }
           .wrap { text-align: center; padding: 16px; }
-          .title { font-size: 1.05rem; font-weight: 700; margin-bottom: 10px; }
-          .countdown { font-size: 1.35rem; font-weight: 800; line-height: 1.25; }
+          .title { font-size: 1.25rem; font-weight: 700; margin-bottom: 12px; }
+          .countdown { font-size: 1.65rem; font-weight: 800; line-height: 1.2; }
           #mini-confetti { position: fixed; inset: 0; pointer-events: none; width: 100%; height: 100%; }
         </style>
       `
