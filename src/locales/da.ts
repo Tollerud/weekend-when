@@ -58,4 +58,17 @@ export const translations = {
     takeMeThere: 'Vis mig vejen',
     fallbackWarning: 'Vi benytter nu en sekundær datakilde. Dataene kan indeholde barer, der er lukkede eller nedlagte.',
   },
+  pip: {
+    showButton: 'Vis billede i billede',
+    statusOpened: 'Mini-vindue åbnet.',
+    statusBlocked: 'Browseren blokerede PiP-åbning (kræver et nyt klik).',
+    testingSimulateFriday1500: 'Fredag 15:00 + åbn PiP (klik her først)',
+    testingMoveTo1600: 'Gå til 16:00 + konfetti',
+    testingReopenNow: 'Åbn mini-vindue igen',
+    testingOpenNow: 'Åbn mini-vindue nu',
+    testingPushState: 'Send nuværende testtilstand til mini-vinduet',
+    testingConfetti: 'Test konfetti (hovedside + mini-vindue)',
+    testingFlow: 'Testflow: (1) klik på den grønne knap for at åbne PiP, (2) skift fane eller app — mini-vinduet skal blive synligt, (3) klik den gule for 16:00 + konfetti.',
+    testingLimitNote: 'Browsere kan ikke åbne PiP automatisk, når du skifter væk; PiP skal åbnes med et klik først. Skift holder kun et allerede åbent mini-vindue synligt.',
+  },
 }

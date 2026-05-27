@@ -58,4 +58,17 @@ export const translations = {
     takeMeThere: 'Take me there',
     fallbackWarning: 'We are now using a secondary data source. Results may include bars that are closed or shut down.',
   },
+  pip: {
+    showButton: 'Show picture in picture',
+    statusOpened: 'Mini window opened.',
+    statusBlocked: 'Browser blocked PiP open (needs a fresh click).',
+    testingSimulateFriday1500: 'Friday 15:00 + open PiP (click here first)',
+    testingMoveTo1600: 'Move to 16:00 + fire confetti',
+    testingReopenNow: 'Re-open mini window',
+    testingOpenNow: 'Open mini window now',
+    testingPushState: 'Push current test state to mini window',
+    testingConfetti: 'Test confetti (main + mini window)',
+    testingFlow: 'Test flow: (1) click the green button to open PiP, (2) switch tab or app — the mini window should stay on top, (3) click amber for 16:00 + confetti.',
+    testingLimitNote: 'Browsers cannot open PiP when you switch away; PiP must be opened with a click first. Switching only keeps an already-open mini window visible.',
+  },
 }

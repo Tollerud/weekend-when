@@ -337,10 +337,10 @@ export default function Home() {
             <button
               onClick={() => void openMiniWindow(state)}
               className="inline-flex items-center rounded-full bg-gray-200 px-5 py-2 text-sm font-semibold text-gray-900 shadow-sm transition hover:bg-gray-300 dark:bg-gray-700 dark:text-gray-100 dark:hover:bg-gray-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gray-400 focus-visible:ring-offset-2 focus-visible:ring-offset-transparent"
-              aria-label="Vis bilde i bilde"
-              title="Vis bilde i bilde"
+              aria-label={t.pip.showButton}
+              title={t.pip.showButton}
             >
-              Vis bilde i bilde
+              {t.pip.showButton}
             </button>
           </div>
         )}

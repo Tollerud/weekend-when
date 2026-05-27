@@ -58,4 +58,17 @@ export const translations = {
     takeMeThere: 'Näytä reitti',
     fallbackWarning: 'Käytössä on nyt toissijainen tietolähde. Tulokset voivat sisältää baareja, jotka ovat suljettuja tai lopettaneet toimintansa.',
   },
+  pip: {
+    showButton: 'Näytä kuva kuvassa',
+    statusOpened: 'Mini-ikkuna avattu.',
+    statusBlocked: 'Selain esti PiP:n avaamisen (vaatii uuden klikkauksen).',
+    testingSimulateFriday1500: 'Perjantai 15:00 + avaa PiP (klikkaa ensin)',
+    testingMoveTo1600: 'Siirry 16:00 + konfetti',
+    testingReopenNow: 'Avaa mini-ikkuna uudelleen',
+    testingOpenNow: 'Avaa mini-ikkuna nyt',
+    testingPushState: 'Päivitä nykyinen testitila mini-ikkunaan',
+    testingConfetti: 'Testaa konfetti (pääsivu + mini-ikkuna)',
+    testingFlow: 'Testivirta: (1) klikkaa vihreää painiketta avataksesi PiP:n, (2) vaihda välilehteä tai sovellusta — mini-ikkunan pitäisi pysyä näkyvissä, (3) klikkaa keltaista 16:00 + konfetti.',
+    testingLimitNote: 'Selaimet eivät voi avata PiP:tä automaattisesti, kun vaihdat pois; PiP on avattava ensin klikkauksella. Vaihto pitää vain jo avatun mini-ikkunan näkyvissä.',
+  },
 }

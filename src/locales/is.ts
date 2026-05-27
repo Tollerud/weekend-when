@@ -58,4 +58,17 @@ export const translations = {
     takeMeThere: 'Sýndu mér leiðina',
     fallbackWarning: 'Nú er notuð aukagagnaveita. Gögnin geta innihaldið bari sem eru lokaðir eða hættir starfsemi.',
   },
+  pip: {
+    showButton: 'Sýna mynd í mynd',
+    statusOpened: 'Mini-gluggi opnaður.',
+    statusBlocked: 'Vafrinn lokaði á PiP-opnun (þarf nýtt smell).',
+    testingSimulateFriday1500: 'Föstudagur 15:00 + opna PiP (smelltu fyrst hér)',
+    testingMoveTo1600: 'Fara í 16:00 + konfetti',
+    testingReopenNow: 'Opna mini-glugga aftur',
+    testingOpenNow: 'Opna mini-glugga núna',
+    testingPushState: 'Senda núverandi prófunarstöðu í mini-glugga',
+    testingConfetti: 'Prófa konfetti (aðalsíða + mini-gluggi)',
+    testingFlow: 'Prófunarflæði: (1) smelltu á græna hnappinn til að opna PiP, (2) skiptu um flipa eða app — mini-glugginn á að vera áfram efst, (3) smelltu á gula fyrir 16:00 + konfetti.',
+    testingLimitNote: 'Vafrar geta ekki opnað PiP sjálfkrafa þegar þú skiptir í burtu; PiP þarf fyrst að opna með smelli. Skipting heldur aðeins opnum mini-glugga sýnilegum.',
+  },
 }

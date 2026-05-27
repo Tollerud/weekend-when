@@ -178,11 +178,11 @@ export default function TestingPage() {
       })
 
       renderMiniWindowContent(appState ?? state)
-      setPipStatus('Mini window opened.')
+      setPipStatus(t.pip.statusOpened)
       return true
     } catch {
       // Browser may reject opening without user activation.
-      setPipStatus('Browser blocked PiP open (needs a fresh user click).')
+      setPipStatus(t.pip.statusBlocked)
       return false
     }
   }
@@ -294,14 +294,14 @@ export default function TestingPage() {
                 onClick={() => void simulateFriday1500Now()}
                 className="inline-flex items-center justify-center px-4 py-2 rounded-md bg-emerald-600 text-white text-sm font-medium hover:bg-emerald-700"
               >
-                Friday 15:00 + open PiP (click here first)
+                {t.pip.testingSimulateFriday1500}
               </button>
               <button
                 type="button"
                 onClick={moveTo1600AndFireConfetti}
                 className="inline-flex items-center justify-center px-4 py-2 rounded-md bg-amber-600 text-white text-sm font-medium hover:bg-amber-700"
               >
-                Move to 16:00 + fire confetti
+                {t.pip.testingMoveTo1600}
               </button>
             </div>
             <div className="flex flex-wrap gap-3 mb-3">
@@ -311,7 +311,7 @@ export default function TestingPage() {
                 disabled={!miniWindowSupported}
                 className="inline-flex items-center justify-center px-4 py-2 rounded-md bg-violet-600 text-white text-sm font-medium hover:bg-violet-700 disabled:opacity-50 disabled:cursor-not-allowed"
               >
-                {isMiniWindowOpen ? 'Re-open mini window' : 'Open mini window now'}
+                {isMiniWindowOpen ? t.pip.testingReopenNow : t.pip.testingOpenNow}
               </button>
               <button
                 type="button"
@@ -319,7 +319,7 @@ export default function TestingPage() {
                 disabled={!isMiniWindowOpen}
                 className="inline-flex items-center justify-center px-4 py-2 rounded-md bg-slate-600 text-white text-sm font-medium hover:bg-slate-700 disabled:opacity-50 disabled:cursor-not-allowed"
               >
-                Push current test state to mini window
+                {t.pip.testingPushState}
               </button>
             </div>
             <button
@@ -327,13 +327,13 @@ export default function TestingPage() {
               onClick={triggerTestConfetti}
               className="inline-flex items-center justify-center px-4 py-2 rounded-md bg-blue-600 text-white text-sm font-medium hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 focus:ring-offset-gray-900"
             >
-              Test confetti (main + mini window)
+              {t.pip.testingConfetti}
             </button>
             <p className="mt-3 text-xs dark:text-gray-400 text-gray-600">
-              Test flow: (1) click the green button to open PiP, (2) switch tab or app — the mini window should stay on top, (3) click amber for 16:00 + confetti.
+              {t.pip.testingFlow}
             </p>
             <p className="mt-1 text-xs dark:text-gray-400 text-gray-600">
-              Browsers cannot open PiP when you switch away; PiP must be opened with a click first. Switching only keeps an already-open mini window visible.
+              {t.pip.testingLimitNote}
             </p>
             {pipStatus && (
               <p className="mt-2 text-xs dark:text-emerald-300 text-emerald-700">{pipStatus}</p>
@@ -356,10 +356,10 @@ export default function TestingPage() {
             <button
               onClick={() => void openMiniWindow(state)}
               className="inline-flex items-center rounded-full bg-gray-200 px-5 py-2 text-sm font-semibold text-gray-900 shadow-sm transition hover:bg-gray-300 dark:bg-gray-700 dark:text-gray-100 dark:hover:bg-gray-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gray-400 focus-visible:ring-offset-2 focus-visible:ring-offset-transparent"
-              aria-label="Vis bilde i bilde"
-              title="Vis bilde i bilde"
+              aria-label={t.pip.showButton}
+              title={t.pip.showButton}
             >
-              Vis bilde i bilde
+              {t.pip.showButton}
             </button>
           </div>
         )}
