@@ -31,15 +31,6 @@ function hasCategoryConsent(category: string): boolean {
   }
 }
 
-function notifySupportConsentChanged() {
-  if (typeof window === 'undefined') return
-  window.dispatchEvent(
-    new CustomEvent('support-consent-changed', {
-      detail: { enabled: hasCategoryConsent('support') },
-    })
-  )
-}
-
 export default function CookieConsentClient() {
   useEffect(() => {
     // Initialize CookieConsent once on the client
@@ -51,7 +42,6 @@ export default function CookieConsentClient() {
           readOnly: true,
         },
         analytics: {},
-        support: {},
       },
       language: {
         default: 'en',
@@ -83,12 +73,6 @@ export default function CookieConsentClient() {
                     'These cookies help us understand how visitors interact with the site. All data is anonymized.',
                   linkedCategory: 'analytics',
                 },
-                {
-                  title: 'Support widget',
-                  description:
-                    'Enables the support widget. It only appears if you allow this category.',
-                  linkedCategory: 'support',
-                },
               ],
             },
           },
@@ -98,13 +82,11 @@ export default function CookieConsentClient() {
         if (hasCategoryConsent('analytics')) {
           loadUmami()
         }
-        notifySupportConsentChanged()
       },
       onChange: () => {
         if (hasCategoryConsent('analytics')) {
           loadUmami()
         }
-        notifySupportConsentChanged()
       },
     })
 
@@ -112,7 +94,6 @@ export default function CookieConsentClient() {
     if (hasCategoryConsent('analytics')) {
       loadUmami()
     }
-    notifySupportConsentChanged()
 
     return () => {
       // No explicit destroy API required; banner is global
