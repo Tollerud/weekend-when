@@ -11,10 +11,15 @@ export default function SupportBeerWidget() {
   return (
     <>
       <div className="fixed left-4 bottom-20 z-40 flex items-end gap-3">
-        <div className="relative h-16 w-10 overflow-hidden rounded-b-xl rounded-t-sm border-2 border-gray-500/70 dark:border-white/80 bg-white/20 dark:bg-transparent">
+        <button
+          type="button"
+          onClick={() => setIsModalOpen(true)}
+          className="beer-glass-taper relative h-16 w-10 cursor-pointer overflow-hidden rounded-t-sm border-2 border-gray-500/70 bg-white/20 dark:border-white/80 dark:bg-transparent"
+          aria-label="Open support modal"
+        >
           <div className="beer-fill-anim absolute inset-x-0 bottom-0 bg-orange-400" />
           <div className="beer-foam-anim absolute left-0 right-0 h-2.5 bg-amber-100/95" />
-        </div>
+        </button>
         <button
           type="button"
           onClick={() => setIsModalOpen(true)}
