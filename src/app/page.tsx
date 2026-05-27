@@ -191,30 +191,45 @@ export default function Home() {
 
     setMiniWindowSupported(Boolean(getDocumentPictureInPictureApi()))
 
-    // Respect saved user preference first; otherwise use system preference.
+    const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)')
     const savedTheme = window.localStorage.getItem('theme')
     if (savedTheme === 'dark') {
       setIsDark(true)
     } else if (savedTheme === 'light') {
       setIsDark(false)
     } else {
-      const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches
-      setIsDark(prefersDark)
+      setIsDark(mediaQuery.matches)
     }
+
+    const handleChange = (e: MediaQueryListEvent) => {
+      // Only follow system changes when there is no manual override.
+      const override = window.localStorage.getItem('theme')
+      if (override === 'dark' || override === 'light') return
+      setIsDark(e.matches)
+    }
+    mediaQuery.addEventListener('change', handleChange)
+
+    return () => mediaQuery.removeEventListener('change', handleChange)
   }, [])
   
   useEffect(() => {
     // Apply dark mode class
     if (isDark) {
       document.documentElement.classList.add('dark')
-      window.localStorage.setItem('theme', 'dark')
     } else {
       document.documentElement.classList.remove('dark')
-      window.localStorage.setItem('theme', 'light')
     }
 
     renderMiniWindowContent(state, isDark)
   }, [isDark, state])
+
+  const handleThemeToggle = () => {
+    setIsDark((prev) => {
+      const next = !prev
+      window.localStorage.setItem('theme', next ? 'dark' : 'light')
+      return next
+    })
+  }
 
   useEffect(() => {
     isFridayMiniWindowTimeRef.current = isFridayMiniWindowTime
@@ -346,7 +361,7 @@ export default function Home() {
         )}
       </div>
       
-      <div className="w-full flex justify-end gap-2 mb-4 px-8">
+      <div className="w-full flex justify-end gap-2 mb-4 pl-8 pr-4">
         <LanguageToggle />
         <HolidayRegionToggle
           language={language}
@@ -355,7 +370,7 @@ export default function Home() {
           setRegionOverride={holidayRegion.setRegionOverride}
         />
         <button
-          onClick={() => setIsDark(!isDark)}
+          onClick={handleThemeToggle}
           className="p-3 rounded-full dark:bg-gray-800 bg-gray-200 dark:text-white text-gray-900 hover:opacity-80 transition-opacity"
           aria-label="Toggle dark mode"
         >

@@ -71,4 +71,7 @@ export const translations = {
     testingFlow: 'Testivirta: (1) klikkaa vihreää painiketta avataksesi PiP:n, (2) vaihda välilehteä tai sovellusta — mini-ikkunan pitäisi pysyä näkyvissä, (3) klikkaa keltaista 16:00 + konfetti.',
     testingLimitNote: 'Selaimet eivät voi avata PiP:tä automaattisesti, kun vaihdat pois; PiP on avattava ensin klikkauksella. Vaihto pitää vain jo avatun mini-ikkunan näkyvissä.',
   },
+  support: {
+    buyMeBeer: 'Haluatko tarjota minulle oluen? 🥹',
+  },
 }

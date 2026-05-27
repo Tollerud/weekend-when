@@ -71,4 +71,7 @@ export const translations = {
     testingFlow: 'Testflow: (1) klik på den grønne knap for at åbne PiP, (2) skift fane eller app — mini-vinduet skal blive synligt, (3) klik den gule for 16:00 + konfetti.',
     testingLimitNote: 'Browsere kan ikke åbne PiP automatisk, når du skifter væk; PiP skal åbnes med et klik først. Skift holder kun et allerede åbent mini-vindue synligt.',
   },
+  support: {
+    buyMeBeer: 'Vil du give mig en øl? 🥹',
+  },
 }

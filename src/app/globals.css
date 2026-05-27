@@ -8,12 +8,10 @@
   --background-end-rgb: 255, 255, 255;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --foreground-rgb: 255, 255, 255;
-    --background-start-rgb: 0, 0, 0;
-    --background-end-rgb: 0, 0, 0;
-  }
+:root.dark {
+  --foreground-rgb: 255, 255, 255;
+  --background-start-rgb: 0, 0, 0;
+  --background-end-rgb: 0, 0, 0;
 }
 
 body {
@@ -24,4 +22,32 @@ body {
       rgb(var(--background-end-rgb))
     )
     rgb(var(--background-start-rgb));
+}
+
+@keyframes beer-fill-scale {
+  0% {
+    transform: scaleY(0.24);
+  }
+  100% {
+    transform: scaleY(1);
+  }
+}
+
+@keyframes beer-foam-rise {
+  0% {
+    transform: translateY(130px);
+  }
+  100% {
+    transform: translateY(0);
+  }
+}
+
+.beer-fill-anim-svg {
+  transform-box: fill-box;
+  transform-origin: bottom center;
+  animation: beer-fill-scale 7s ease-out forwards;
+}
+
+.beer-foam-anim-svg {
+  animation: beer-foam-rise 7s ease-out forwards;
 }

@@ -71,4 +71,7 @@ export const translations = {
     testingFlow: 'Testflöde: (1) klicka på den gröna knappen för att öppna PiP, (2) byt flik eller app — minifönstret ska ligga kvar överst, (3) klicka den gula för 16:00 + konfetti.',
     testingLimitNote: 'Webbläsare kan inte öppna PiP automatiskt när du byter bort; PiP måste öppnas med ett klick först. Byte håller bara ett redan öppet minifönster synligt.',
   },
+  support: {
+    buyMeBeer: 'Vill du bjuda mig på en öl? 🥹',
+  },
 }
