@@ -5,6 +5,8 @@ import * as CookieConsent from 'vanilla-cookieconsent'
 
 const UMAMI_SCRIPT_SRC = 'https://analytics.tollerud.no/script.js'
 const UMAMI_WEBSITE_ID = 'd4a16b3e-26fb-4de4-ade5-e1541d812489'
+const BMC_SCRIPT_SRC = 'https://cdnjs.buymeacoffee.com/1.0.0/widget.prod.min.js'
+const BMC_ID = 'VLP5DwPC23'
 
 function loadUmami() {
   if (typeof document === 'undefined') return
@@ -21,6 +23,42 @@ function loadUmami() {
   document.head.appendChild(script)
 }
 
+function loadBuyMeCoffeeWidget() {
+  if (typeof document === 'undefined') return
+
+  const existing = document.querySelector<HTMLScriptElement>(
+    `script[src="${BMC_SCRIPT_SRC}"][data-name="BMC-Widget"][data-id="${BMC_ID}"]`
+  )
+  if (existing) return
+
+  const script = document.createElement('script')
+  script.src = BMC_SCRIPT_SRC
+  script.async = true
+  script.dataset.name = 'BMC-Widget'
+  script.dataset.id = BMC_ID
+  script.dataset.description = 'Support my work'
+  script.dataset.message = 'Hey! Can I please have a beer? 🥹'
+  script.dataset.color = '#FFDD00'
+  script.dataset.position = 'Left'
+  script.dataset.xMargin = '18'
+  script.dataset.yMargin = '18'
+  document.body.appendChild(script)
+}
+
+function unloadBuyMeCoffeeWidget() {
+  if (typeof document === 'undefined') return
+
+  const script = document.querySelector<HTMLScriptElement>(
+    `script[src="${BMC_SCRIPT_SRC}"][data-name="BMC-Widget"][data-id="${BMC_ID}"]`
+  )
+  script?.remove()
+
+  // Best-effort cleanup of widget nodes injected by the vendor script.
+  document.querySelectorAll('#bmc-wbtn, .bmc-btn, .bmc-widget, iframe[title*="Buy Me a Coffee"]').forEach((el) => {
+    el.remove()
+  })
+}
+
 export default function CookieConsentClient() {
   useEffect(() => {
     // Initialize CookieConsent once on the client
@@ -32,6 +70,7 @@ export default function CookieConsentClient() {
           readOnly: true,
         },
         analytics: {},
+        support: {},
       },
       language: {
         default: 'en',
@@ -63,6 +102,12 @@ export default function CookieConsentClient() {
                     'These cookies help us understand how visitors interact with the site. All data is anonymized.',
                   linkedCategory: 'analytics',
                 },
+                {
+                  title: 'Support widget',
+                  description:
+                    'Enables the Buy Me a Coffee button. It only appears if you allow this category.',
+                  linkedCategory: 'support',
+                },
               ],
             },
           },
@@ -72,10 +117,18 @@ export default function CookieConsentClient() {
         if ((CookieConsent as any).acceptedCategory?.('analytics')) {
           loadUmami()
         }
+        if ((CookieConsent as any).acceptedCategory?.('support')) {
+          loadBuyMeCoffeeWidget()
+        }
       },
       onChange: () => {
         if ((CookieConsent as any).acceptedCategory?.('analytics')) {
           loadUmami()
+        }
+        if ((CookieConsent as any).acceptedCategory?.('support')) {
+          loadBuyMeCoffeeWidget()
+        } else {
+          unloadBuyMeCoffeeWidget()
         }
       },
     })
@@ -83,6 +136,9 @@ export default function CookieConsentClient() {
     // In case user had already consented before this mount
     if ((CookieConsent as any).acceptedCategory?.('analytics')) {
       loadUmami()
+    }
+    if ((CookieConsent as any).acceptedCategory?.('support')) {
+      loadBuyMeCoffeeWidget()
     }
 
     return () => {
