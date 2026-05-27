@@ -59,6 +59,36 @@ function unloadBuyMeCoffeeWidget() {
   })
 }
 
+function readConsentCookieValue(): string | null {
+  if (typeof document === 'undefined') return null
+  const match = document.cookie
+    .split('; ')
+    .find((row) => row.startsWith('cc_cookie='))
+  if (!match) return null
+  return match.slice('cc_cookie='.length)
+}
+
+function hasCategoryConsent(category: string): boolean {
+  const cc = CookieConsent as any
+
+  // Primary API check.
+  if (cc.acceptedCategory?.(category)) return true
+
+  // Fallback: parse the consent payload directly.
+  // Example shape:
+  // {"categories":["necessary","analytics","support"], ...}
+  const raw = readConsentCookieValue()
+  if (!raw) return false
+
+  try {
+    const decoded = decodeURIComponent(raw)
+    const parsed = JSON.parse(decoded) as { categories?: string[] }
+    return Array.isArray(parsed.categories) && parsed.categories.includes(category)
+  } catch {
+    return false
+  }
+}
+
 export default function CookieConsentClient() {
   useEffect(() => {
     // Initialize CookieConsent once on the client
@@ -114,18 +144,18 @@ export default function CookieConsentClient() {
         },
       },
       onConsent: () => {
-        if ((CookieConsent as any).acceptedCategory?.('analytics')) {
+        if (hasCategoryConsent('analytics')) {
           loadUmami()
         }
-        if ((CookieConsent as any).acceptedCategory?.('support')) {
+        if (hasCategoryConsent('support')) {
           loadBuyMeCoffeeWidget()
         }
       },
       onChange: () => {
-        if ((CookieConsent as any).acceptedCategory?.('analytics')) {
+        if (hasCategoryConsent('analytics')) {
           loadUmami()
         }
-        if ((CookieConsent as any).acceptedCategory?.('support')) {
+        if (hasCategoryConsent('support')) {
           loadBuyMeCoffeeWidget()
         } else {
           unloadBuyMeCoffeeWidget()
@@ -134,10 +164,10 @@ export default function CookieConsentClient() {
     })
 
     // In case user had already consented before this mount
-    if ((CookieConsent as any).acceptedCategory?.('analytics')) {
+    if (hasCategoryConsent('analytics')) {
       loadUmami()
     }
-    if ((CookieConsent as any).acceptedCategory?.('support')) {
+    if (hasCategoryConsent('support')) {
       loadBuyMeCoffeeWidget()
     }
 
