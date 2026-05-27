@@ -57,7 +57,7 @@ export default function SupportBeerWidget() {
 
       {isModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4">
-          <div className="relative h-[85vh] w-full max-w-xl overflow-hidden rounded-2xl bg-white shadow-2xl dark:bg-gray-900">
+          <div className="relative h-[85vh] w-full max-w-xl overflow-hidden rounded-2xl bg-white shadow-2xl">
             <button
               type="button"
               onClick={() => setIsModalOpen(false)}
