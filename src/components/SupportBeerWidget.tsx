@@ -34,12 +34,12 @@ export default function SupportBeerWidget() {
             <g clipPath="url(#beer-liquid-mask)">
               <path
                 className="beer-fill-anim-svg"
-                d="M24 198 L24 34 Q60 18 96 34 L96 198 Q60 208 36 198 Z"
+                d="M24 198 L24 42 Q60 30 96 42 L96 198 Q60 208 36 198 Z"
                 fill="#fb923c"
               />
               <path
                 className="beer-foam-anim-svg"
-                d="M24 44 Q60 30 96 44 L96 54 Q60 42 24 54 Z"
+                d="M24 36 Q60 24 96 36 L96 46 Q60 34 24 46 Z"
                 fill="rgba(254, 243, 199, 0.95)"
               />
             </g>
