@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @source "../../node_modules/@tollerud/footer/dist";
+@custom-variant dark (&:where(.dark, .dark *));
 
 :root {
   --foreground-rgb: 0, 0, 0;
