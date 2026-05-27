@@ -96,26 +96,20 @@ export default function TestingPage() {
     }
     setMiniWindowSupported(Boolean(getDocumentPictureInPictureApi()))
 
-    // Match main-page behavior: respect saved preference first.
-    const savedTheme = window.localStorage.getItem('theme')
-    if (savedTheme === 'dark') {
-      setIsDark(true)
-    } else if (savedTheme === 'light') {
-      setIsDark(false)
-    } else {
-      const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches
-      setIsDark(prefersDark)
-    }
+    const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)')
+    setIsDark(mediaQuery.matches)
+    const handleChange = (e: MediaQueryListEvent) => setIsDark(e.matches)
+    mediaQuery.addEventListener('change', handleChange)
+
+    return () => mediaQuery.removeEventListener('change', handleChange)
   }, [])
   
   useEffect(() => {
     // Apply dark mode class
     if (isDark) {
       document.documentElement.classList.add('dark')
-      window.localStorage.setItem('theme', 'dark')
     } else {
       document.documentElement.classList.remove('dark')
-      window.localStorage.setItem('theme', 'light')
     }
   }, [isDark])
 
