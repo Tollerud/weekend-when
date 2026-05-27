@@ -336,7 +336,7 @@ export default function Home() {
           <div className="flex justify-center">
             <button
               onClick={() => void openMiniWindow(state)}
-              className="px-4 py-2 rounded-md border border-gray-300 bg-white text-gray-800 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100 text-sm font-medium hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors"
+              className="inline-flex items-center rounded-full bg-amber-500 px-5 py-2 text-sm font-semibold text-white shadow-md transition hover:bg-amber-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 focus-visible:ring-offset-2 focus-visible:ring-offset-transparent"
               aria-label="Vis bilde i bilde"
               title="Vis bilde i bilde"
             >
