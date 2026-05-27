@@ -35,6 +35,21 @@ function getInitialDateTime(): DateTime {
   return DateTime.now().setZone('UTC')
 }
 
+const CONFETTI_EMOJIS = ['🍺', '🍾', '🥂', '🍹', '🍻', '🎉']
+
+type PictureInPictureWindowLike = Window & { document: Document }
+
+type DocumentPictureInPictureApi = {
+  requestWindow(options?: { width?: number; height?: number }): Promise<PictureInPictureWindowLike>
+}
+
+function getDocumentPictureInPictureApi(): DocumentPictureInPictureApi | null {
+  if (typeof window === 'undefined') return null
+  const api = (window as typeof window & { documentPictureInPicture?: DocumentPictureInPictureApi })
+    .documentPictureInPicture
+  return api ?? null
+}
+
 export default function Home() {
   const { t, language } = useLanguage()
   const holidayRegion = useHolidayRegionCountry(language)
@@ -46,15 +61,120 @@ export default function Home() {
   })
   
   const [isDark, setIsDark] = useState(false)
+  const [miniWindowSupported, setMiniWindowSupported] = useState(false)
+  const [isMiniWindowOpen, setIsMiniWindowOpen] = useState(false)
+  const [isFridayMiniWindowTime, setIsFridayMiniWindowTime] = useState(false)
   const confettiTriggeredRef = useRef<string | null>(null)
   const confettiIntervalRef = useRef<NodeJS.Timeout | null>(null)
   const jsConfettiRef = useRef<JSConfetti | null>(null)
+  const miniWindowRef = useRef<PictureInPictureWindowLike | null>(null)
+  const miniWindowConfettiRef = useRef<JSConfetti | null>(null)
+  const miniWindowAutoAttemptKeyRef = useRef<string | null>(null)
+
+  function renderMiniWindowContent(appState: AppState, isDarkTheme: boolean) {
+    const miniWindow = miniWindowRef.current
+    if (!miniWindow || miniWindow.closed) return
+
+    const doc = miniWindow.document
+    const countdownText = appState.fridayMessage?.trim() || appState.message
+    const title = appState.heroTitle
+
+    doc.body.className = isDarkTheme ? 'theme-dark' : 'theme-light'
+
+    const titleEl = doc.getElementById('mini-title')
+    const countdownEl = doc.getElementById('mini-countdown')
+    if (titleEl) titleEl.textContent = title
+    if (countdownEl) countdownEl.textContent = countdownText
+  }
+
+  function triggerPartyConfetti() {
+    if (!jsConfettiRef.current) {
+      jsConfettiRef.current = new JSConfetti()
+    }
+
+    if (jsConfettiRef.current) {
+      jsConfettiRef.current.addConfetti({
+        emojis: CONFETTI_EMOJIS,
+      })
+    }
+
+    if (miniWindowConfettiRef.current) {
+      miniWindowConfettiRef.current.addConfetti({
+        emojis: CONFETTI_EMOJIS,
+      })
+    }
+  }
+
+  async function openMiniWindow(appState: AppState) {
+    const pipApi = getDocumentPictureInPictureApi()
+    if (!pipApi) return
+
+    try {
+      const miniWindow = await pipApi.requestWindow({ width: 360, height: 240 })
+      miniWindowRef.current = miniWindow
+      setIsMiniWindowOpen(true)
+
+      miniWindow.document.head.innerHTML = `
+        <style>
+          :root { color-scheme: light dark; }
+          body {
+            margin: 0;
+            font-family: Inter, system-ui, sans-serif;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            transition: background 200ms ease, color 200ms ease;
+          }
+          body.theme-light { background: #f8fafc; color: #111827; }
+          body.theme-dark { background: #111827; color: #f9fafb; }
+          .wrap { text-align: center; padding: 16px; }
+          .title { font-size: 1.05rem; font-weight: 700; margin-bottom: 10px; }
+          .countdown { font-size: 1.35rem; font-weight: 800; line-height: 1.25; }
+          .subtle { opacity: 0.75; margin-top: 8px; font-size: 0.85rem; }
+          #mini-confetti {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            width: 100%;
+            height: 100%;
+          }
+        </style>
+      `
+
+      miniWindow.document.body.innerHTML = `
+        <canvas id="mini-confetti"></canvas>
+        <div class="wrap">
+          <div id="mini-title" class="title"></div>
+          <div id="mini-countdown" class="countdown"></div>
+          <div class="subtle">Fredagsmodus mini-vindu</div>
+        </div>
+      `
+
+      const miniCanvas = miniWindow.document.getElementById('mini-confetti') as HTMLCanvasElement | null
+      if (miniCanvas) {
+        miniWindowConfettiRef.current = new JSConfetti({ canvas: miniCanvas })
+      }
+
+      miniWindow.addEventListener('pagehide', () => {
+        miniWindowRef.current = null
+        miniWindowConfettiRef.current = null
+        setIsMiniWindowOpen(false)
+      })
+
+      renderMiniWindowContent(appState, isDark)
+    } catch {
+      // User activation or browser policy can block PiP opening; ignore.
+    }
+  }
   
   useEffect(() => {
     // Initialize JSConfetti instance (only once per page)
     if (!jsConfettiRef.current) {
       jsConfettiRef.current = new JSConfetti()
     }
+
+    setMiniWindowSupported(Boolean(getDocumentPictureInPictureApi()))
 
     // Respect saved user preference first; otherwise use system preference.
     const savedTheme = window.localStorage.getItem('theme')
@@ -77,7 +197,9 @@ export default function Home() {
       document.documentElement.classList.remove('dark')
       window.localStorage.setItem('theme', 'light')
     }
-  }, [isDark])
+
+    renderMiniWindowContent(state, isDark)
+  }, [isDark, state])
   
   useEffect(() => {
     // Update state every second
@@ -92,10 +214,23 @@ export default function Home() {
         holidayCountryCode: holidayRegion.effectiveCountry,
       })
       setState(newState)
+      renderMiniWindowContent(newState, isDark)
       
       // Check if it's Friday between 16:00 and 17:00
       const day = now.weekday // 1 = Monday, 5 = Friday
       const hour = now.hour
+      const isMiniWindowTime = day === 5 && hour >= 12 && hour < 17
+      setIsFridayMiniWindowTime(isMiniWindowTime)
+
+      if (isMiniWindowTime) {
+        const fridayKey = now.toFormat('yyyy-MM-dd')
+        if (miniWindowAutoAttemptKeyRef.current !== fridayKey && !miniWindowRef.current) {
+          miniWindowAutoAttemptKeyRef.current = fridayKey
+          void openMiniWindow(newState)
+        }
+      } else {
+        miniWindowAutoAttemptKeyRef.current = null
+      }
       
       // Trigger confetti every 10 seconds on Friday between 16:00 and 17:00
       if (day === 5 && hour === 16) {
@@ -111,18 +246,8 @@ export default function Home() {
             confettiIntervalRef.current = null
           }
           
-          const emojis = ['🍺', '🍾', '🥂', '🍹', '🍻', '🎉']
-          
-          if (!jsConfettiRef.current) {
-            jsConfettiRef.current = new JSConfetti()
-          }
-          
           // Trigger confetti immediately
-          if (jsConfettiRef.current) {
-            jsConfettiRef.current.addConfetti({
-              emojis: emojis,
-            })
-          }
+          triggerPartyConfetti()
           
           // Set up interval to repeat every 10 seconds
           confettiIntervalRef.current = setInterval(function() {
@@ -140,12 +265,7 @@ export default function Home() {
               return
             }
             
-            // Launch confetti with emojis
-            if (jsConfettiRef.current) {
-              jsConfettiRef.current.addConfetti({
-                emojis: emojis,
-              })
-            }
+            triggerPartyConfetti()
           }, 5000) // Every 10 seconds
         }
       } else if (day !== 5 || hour !== 16) {
@@ -172,8 +292,10 @@ export default function Home() {
         clearInterval(confettiIntervalRef.current)
         confettiIntervalRef.current = null
       }
+      miniWindowRef.current = null
+      miniWindowConfettiRef.current = null
     }
-  }, [t, holidayByDate, holidayRegion.effectiveCountry])
+  }, [t, holidayByDate, holidayRegion.effectiveCountry, isDark])
   
   return (
     <main className="min-h-screen flex flex-col items-center dark:bg-gray-900 bg-gray-50 transition-colors duration-200">
@@ -192,6 +314,15 @@ export default function Home() {
       </div>
       
       <div className="w-full flex justify-end gap-2 mb-4 px-8">
+        {miniWindowSupported && isFridayMiniWindowTime && (
+          <button
+            onClick={() => void openMiniWindow(state)}
+            className="px-3 py-2 rounded-full dark:bg-violet-900 bg-violet-200 dark:text-violet-100 text-violet-900 hover:opacity-80 transition-opacity text-sm font-semibold"
+            aria-label="Open mini countdown window"
+          >
+            {isMiniWindowOpen ? 'Mini-vindu aktivt' : 'Aapne mini-vindu'}
+          </button>
+        )}
         <LanguageToggle />
         <HolidayRegionToggle
           language={language}
