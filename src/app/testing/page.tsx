@@ -329,7 +329,8 @@ export default function TestingPage() {
                 type="button"
                 onClick={() => {
                   setAutoOpenArmed(true)
-                  setPipStatus('Armed: switch window now to test auto-open.')
+                  setPipStatus('Armed and opening PiP now. Switch window to continue testing.')
+                  void openMiniWindow(state)
                 }}
                 disabled={!miniWindowSupported}
                 className="inline-flex items-center justify-center px-4 py-2 rounded-md bg-fuchsia-600 text-white text-sm font-medium hover:bg-fuchsia-700 disabled:opacity-50 disabled:cursor-not-allowed"
