@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import { Inter } from 'next/font/google'
 import { LanguageProvider } from '@/contexts/LanguageContext'
 import CookieConsentClient from '@/components/CookieConsentClient'
+import SupportBeerWidget from '@/components/SupportBeerWidget'
 import 'vanilla-cookieconsent/dist/cookieconsent.css'
 import './globals.css'
 
@@ -46,6 +47,7 @@ export default function RootLayout({
       <body className={inter.className}>
         <CookieConsentClient />
         <LanguageProvider>{children}</LanguageProvider>
+        <SupportBeerWidget />
       </body>
     </html>
   )
