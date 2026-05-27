@@ -24,32 +24,30 @@ body {
     rgb(var(--background-start-rgb));
 }
 
-@keyframes beer-fill {
+@keyframes beer-fill-scale {
   0% {
-    height: 24%;
+    transform: scaleY(0.24);
   }
   100% {
-    height: 74%;
+    transform: scaleY(1);
   }
 }
 
-@keyframes beer-foam {
+@keyframes beer-foam-rise {
   0% {
-    bottom: 23%;
+    transform: translateY(130px);
   }
   100% {
-    bottom: 73%;
+    transform: translateY(0);
   }
 }
 
-.beer-fill-anim {
-  animation: beer-fill 9s ease-in-out infinite alternate;
+.beer-fill-anim-svg {
+  transform-box: fill-box;
+  transform-origin: bottom center;
+  animation: beer-fill-scale 7s ease-out forwards;
 }
 
-.beer-foam-anim {
-  animation: beer-foam 9s ease-in-out infinite alternate;
-}
-
-.beer-glass-taper {
-  clip-path: polygon(8% 0, 92% 0, 78% 100%, 22% 100%);
+.beer-foam-anim-svg {
+  animation: beer-foam-rise 7s ease-out forwards;
 }

@@ -14,11 +14,28 @@ export default function SupportBeerWidget() {
         <button
           type="button"
           onClick={() => setIsModalOpen(true)}
-          className="beer-glass-taper relative h-16 w-10 cursor-pointer overflow-hidden rounded-t-sm border-2 border-gray-500/70 bg-white/20 dark:border-white/80 dark:bg-transparent"
+          className="cursor-pointer appearance-none border-0 bg-transparent p-0 text-black dark:text-white"
           aria-label="Open support modal"
         >
-          <div className="beer-fill-anim absolute inset-x-0 bottom-0 bg-orange-400" />
-          <div className="beer-foam-anim absolute left-0 right-0 h-2.5 bg-amber-100/95" />
+          <svg viewBox="0 0 120 220" className="h-16 w-10 overflow-visible">
+            <defs>
+              <clipPath id="beer-liquid-mask">
+                <path d="M18 18 Q60 2 102 18 L88 208 Q60 218 32 208 Z" />
+              </clipPath>
+            </defs>
+            <path
+              d="M18 18 Q60 2 102 18 L88 208 Q60 218 32 208 Z"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="7"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+            <g clipPath="url(#beer-liquid-mask)">
+              <rect className="beer-fill-anim-svg" x="20" y="20" width="80" height="190" fill="#fb923c" />
+              <rect className="beer-foam-anim-svg" x="20" y="20" width="80" height="14" fill="rgba(254, 243, 199, 0.95)" />
+            </g>
+          </svg>
         </button>
         <button
           type="button"
