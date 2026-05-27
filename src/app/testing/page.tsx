@@ -97,8 +97,20 @@ export default function TestingPage() {
     setMiniWindowSupported(Boolean(getDocumentPictureInPictureApi()))
 
     const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)')
-    setIsDark(mediaQuery.matches)
-    const handleChange = (e: MediaQueryListEvent) => setIsDark(e.matches)
+    const savedTheme = window.localStorage.getItem('theme')
+    if (savedTheme === 'dark') {
+      setIsDark(true)
+    } else if (savedTheme === 'light') {
+      setIsDark(false)
+    } else {
+      setIsDark(mediaQuery.matches)
+    }
+
+    const handleChange = (e: MediaQueryListEvent) => {
+      const override = window.localStorage.getItem('theme')
+      if (override === 'dark' || override === 'light') return
+      setIsDark(e.matches)
+    }
     mediaQuery.addEventListener('change', handleChange)
 
     return () => mediaQuery.removeEventListener('change', handleChange)
@@ -112,6 +124,14 @@ export default function TestingPage() {
       document.documentElement.classList.remove('dark')
     }
   }, [isDark])
+
+  const handleThemeToggle = () => {
+    setIsDark((prev) => {
+      const next = !prev
+      window.localStorage.setItem('theme', next ? 'dark' : 'light')
+      return next
+    })
+  }
 
   const renderMiniWindowContent = (appState: AppState) => {
     const miniWindow = miniWindowRef.current
@@ -369,7 +389,7 @@ export default function TestingPage() {
           setRegionOverride={holidayRegion.setRegionOverride}
         />
         <button
-          onClick={() => setIsDark(!isDark)}
+          onClick={handleThemeToggle}
           className="p-3 rounded-full dark:bg-gray-800 bg-gray-200 dark:text-white text-gray-900 hover:opacity-80 transition-opacity"
           aria-label="Toggle dark mode"
         >
