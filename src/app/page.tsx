@@ -105,6 +105,14 @@ export default function Home() {
     }
   }
 
+  function triggerMiniWindowConfettiOnly() {
+    if (miniWindowConfettiRef.current) {
+      miniWindowConfettiRef.current.addConfetti({
+        emojis: CONFETTI_EMOJIS,
+      })
+    }
+  }
+
   async function openMiniWindow(appState: AppState) {
     const pipApi = getDocumentPictureInPictureApi()
     if (!pipApi) return
@@ -163,6 +171,13 @@ export default function Home() {
       })
 
       renderMiniWindowContent(appState, isDark)
+
+      // If PiP is opened during the active Friday party hour, fire immediately
+      // so it visually syncs with the main page cadence without waiting for next interval tick.
+      const now = getBrowserDateTime()
+      if (now.weekday === 5 && now.hour === 16) {
+        triggerMiniWindowConfettiOnly()
+      }
     } catch {
       // User activation or browser policy can block PiP opening; ignore.
     }
