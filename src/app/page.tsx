@@ -6,15 +6,16 @@ import JSConfetti from 'js-confetti'
 import { getAppState, type AppState } from '@/services/timeEngine'
 import { useLanguage } from '@/contexts/LanguageContext'
 import { useHolidayRegionCountry } from '@/hooks/useHolidayRegionCountry'
+import { useWeekendStartHour } from '@/hooks/useWeekendStartHour'
 import { useNationalHolidays } from '@/hooks/useNationalHolidays'
-import HolidayRegionToggle from '@/components/HolidayRegionToggle'
+import AppSettings from '@/components/AppSettings'
+import SupportBeerWidget from '@/components/SupportBeerWidget'
 import { findNextHolidayAfter } from '@/lib/holidayUtils'
 import HeroTitle from '@/components/HeroTitle'
 import MessageDisplay from '@/components/MessageDisplay'
 import FridayCountdown from '@/components/FridayCountdown'
 import Footer from '@/components/Footer'
 import BeerBottlesIcon from '@/components/BeerBottlesIcon'
-import LanguageToggle from '@/components/LanguageToggle'
 import BarFinder from '@/components/BarFinder'
 
 function getBrowserDateTime(): DateTime {
@@ -59,6 +60,7 @@ function isLikelyMobileDevice(): boolean {
 export default function Home() {
   const { t, language } = useLanguage()
   const holidayRegion = useHolidayRegionCountry(language)
+  const { weekendStartHour, setWeekendStartHour } = useWeekendStartHour()
   const holidayByDate = useNationalHolidays(holidayRegion.effectiveCountry, language)
   const [state, setState] = useState<AppState>(() => {
     // Must match server: use UTC so server and client render the same initial text
@@ -179,7 +181,7 @@ export default function Home() {
       // If PiP is opened during the active Friday party hour, fire immediately
       // so it visually syncs with the main page cadence without waiting for next interval tick.
       const now = getBrowserDateTime()
-      if (now.weekday === 5 && now.hour === 16) {
+      if (now.weekday === 5 && now.hour === weekendStartHour) {
         triggerMiniWindowConfettiOnly()
       }
     } catch {
@@ -264,18 +266,19 @@ export default function Home() {
         holidayForToday: holidayToday,
         nextHolidayAfterToday: nextHoliday,
         holidayCountryCode: holidayRegion.effectiveCountry,
+        weekendStartHour,
       })
       setState(newState)
       renderMiniWindowContent(newState, isDark)
       
-      // Show PiP button on Friday from 09:00 until 17:00
+      // Show PiP button on Friday from 09:00 until one hour after weekend start
       const day = now.weekday // 1 = Monday, 5 = Friday
       const hour = now.hour
-      const isMiniWindowTime = day === 5 && hour >= 9 && hour < 17
+      const isMiniWindowTime = day === 5 && hour >= 9 && hour < weekendStartHour + 1
       setIsFridayMiniWindowTime(isMiniWindowTime)
       
-      // Trigger confetti every 10 seconds on Friday between 16:00 and 17:00
-      if (day === 5 && hour === 16) {
+      // Trigger confetti during the first hour after weekend start on Friday
+      if (day === 5 && hour === weekendStartHour) {
         const fridayKey = now.toFormat('yyyy-MM-dd')
         
         // Start the repeating confetti if not already started for this Friday
@@ -297,8 +300,8 @@ export default function Home() {
             const currentDay = currentTime.weekday
             const currentHour = currentTime.hour
             
-            // Stop if it's no longer Friday 16:00
-            if (currentDay !== 5 || currentHour !== 16) {
+            // Stop if it's no longer the weekend-start hour on Friday
+            if (currentDay !== 5 || currentHour !== weekendStartHour) {
               if (confettiIntervalRef.current) {
                 clearInterval(confettiIntervalRef.current)
                 confettiIntervalRef.current = null
@@ -310,8 +313,8 @@ export default function Home() {
             triggerPartyConfetti()
           }, 5000) // Every 10 seconds
         }
-      } else if (day !== 5 || hour !== 16) {
-        // Reset the trigger when it's no longer Friday 16:00
+      } else if (day !== 5 || hour !== weekendStartHour) {
+        // Reset the trigger when it's no longer the weekend-start hour on Friday
         confettiTriggeredRef.current = null
         // Clean up confetti interval if it exists
         if (confettiIntervalRef.current) {
@@ -337,7 +340,7 @@ export default function Home() {
       miniWindowRef.current = null
       miniWindowConfettiRef.current = null
     }
-  }, [t, holidayByDate, holidayRegion.effectiveCountry, isDark])
+  }, [t, holidayByDate, holidayRegion.effectiveCountry, isDark, weekendStartHour])
   
   return (
     <main className="min-h-screen flex flex-col items-center dark:bg-gray-900 bg-gray-50 transition-colors duration-200">
@@ -367,23 +370,19 @@ export default function Home() {
         )}
       </div>
       
-      <div className="w-full flex justify-end gap-2 mb-4 pl-8 pr-4">
-        <LanguageToggle />
-        <HolidayRegionToggle
-          language={language}
+      <div className="w-full flex items-end justify-between gap-2 mb-4 px-4">
+        <SupportBeerWidget />
+        <AppSettings
           t={t}
+          isDark={isDark}
+          onThemeToggle={handleThemeToggle}
+          weekendStartHour={weekendStartHour}
+          setWeekendStartHour={setWeekendStartHour}
           regionOverride={holidayRegion.regionOverride}
           setRegionOverride={holidayRegion.setRegionOverride}
         />
-        <button
-          onClick={handleThemeToggle}
-          className="p-3 rounded-full dark:bg-gray-800 bg-gray-200 dark:text-white text-gray-900 hover:opacity-80 transition-opacity"
-          aria-label="Toggle dark mode"
-        >
-          {isDark ? '☀️' : '🌙'}
-        </button>
       </div>
-      
+
       <Footer />
     </main>
   )

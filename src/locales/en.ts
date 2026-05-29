@@ -12,7 +12,7 @@ export const translations = {
   message: {
     shouldSleep: 'You should sleep now 😴',
     timeToGoHome: "Time to head home now! 😴",
-    countdownTo1600: 'until 4:00 PM.',
+    countdownUntilWeekend: 'until {time}.',
     countdownToLillelørdag: 'until little Saturday 🥳',
     countdownToHelg: "until it's weekend 🍾",
     countdownToEaster: 'until easter 🐣',
@@ -31,6 +31,16 @@ export const translations = {
   holidayRegion: {
     chooseTitle: 'Choose holidays',
     sameAsLanguage: 'Same as language',
+  },
+  settings: {
+    chooseTitle: 'Settings',
+    theme: 'Theme',
+    themeLight: 'Switch to light theme',
+    themeDark: 'Switch to dark theme',
+  },
+  weekendStart: {
+    chooseTitle: 'When does the weekend start?',
+    fridayLabel: 'Friday',
   },
   footer: {
     tollerudProject: 'A Tollerud Project.',
