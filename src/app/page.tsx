@@ -262,10 +262,10 @@ export default function Home() {
       setState(newState)
       renderMiniWindowContent(newState, isDark)
       
-      // Check if it's Friday between 16:00 and 17:00
+      // Show PiP button on Friday from 09:00 until 17:00
       const day = now.weekday // 1 = Monday, 5 = Friday
       const hour = now.hour
-      const isMiniWindowTime = day === 5 && hour >= 12 && hour < 17
+      const isMiniWindowTime = day === 5 && hour >= 9 && hour < 17
       setIsFridayMiniWindowTime(isMiniWindowTime)
       
       // Trigger confetti every 10 seconds on Friday between 16:00 and 17:00
