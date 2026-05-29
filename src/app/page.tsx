@@ -50,6 +50,12 @@ function getDocumentPictureInPictureApi(): DocumentPictureInPictureApi | null {
   return api ?? null
 }
 
+function isLikelyMobileDevice(): boolean {
+  if (typeof window === 'undefined') return false
+  // Touch-first devices without hover (phones/tablets) — Document PiP is desktop-only.
+  return window.matchMedia('(pointer: coarse) and (hover: none)').matches
+}
+
 export default function Home() {
   const { t, language } = useLanguage()
   const holidayRegion = useHolidayRegionCountry(language)
@@ -189,7 +195,9 @@ export default function Home() {
       jsConfettiRef.current = new JSConfetti()
     }
 
-    setMiniWindowSupported(Boolean(getDocumentPictureInPictureApi()))
+    setMiniWindowSupported(
+      Boolean(getDocumentPictureInPictureApi()) && !isLikelyMobileDevice(),
+    )
 
     const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)')
     const savedTheme = window.localStorage.getItem('theme')
