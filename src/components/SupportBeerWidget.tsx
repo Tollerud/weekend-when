@@ -12,14 +12,14 @@ export default function SupportBeerWidget() {
 
   return (
     <>
-      <div className="z-40 flex w-full items-end justify-center gap-3 px-4 py-6 pb-[calc(env(safe-area-inset-bottom)+1.5rem)] max-md:bg-gray-50 max-md:dark:bg-gray-900 md:fixed md:left-4 md:w-auto md:justify-start md:px-0 md:py-0 md:pb-0 md:bottom-[calc(env(safe-area-inset-bottom)+4.5rem)]">
+      <div className="flex items-end gap-3">
         <button
           type="button"
           onClick={() => setIsModalOpen(true)}
           className="cursor-pointer appearance-none border-0 bg-transparent p-0 text-black dark:text-white"
-          aria-label="Open support modal"
+          aria-label={t.support.buyMeBeer}
         >
-          <svg viewBox="0 0 120 220" className="h-16 w-14 overflow-visible">
+          <svg viewBox="0 0 120 220" className="h-16 w-14 overflow-visible" aria-hidden>
             <defs>
               <clipPath id="beer-liquid-mask">
                 <path d="M24 26 Q60 10 96 26 L84 198 Q60 208 36 198 Z" />
@@ -51,7 +51,7 @@ export default function SupportBeerWidget() {
           type="button"
           onClick={() => setIsModalOpen(true)}
           className="max-w-[150px] cursor-pointer rounded-2xl bg-white px-3 py-2 text-left text-sm font-medium text-gray-900 shadow-lg ring-1 ring-black/10 transition hover:bg-gray-50 dark:bg-gray-800 dark:text-gray-100 dark:ring-white/10 dark:hover:bg-gray-700"
-          aria-label="Open support modal"
+          aria-label={t.support.buyMeBeer}
         >
           {t.support.buyMeBeer}
         </button>

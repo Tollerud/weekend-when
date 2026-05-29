@@ -12,7 +12,7 @@ export const translations = {
   message: {
     shouldSleep: 'Sinun pitäisi nukkua nyt 😴',
     timeToGoHome: 'Aika lähteä kotiin nyt! 😴',
-    countdownTo1600: 'kunnes kello on 16:00.',
+    countdownUntilWeekend: 'kunnes kello on {time}.',
     countdownToLillelørdag: 'kunnes on pikkulauantai 🥳',
     countdownToHelg: 'kunnes viikonloppu 🍾',
     countdownToEaster: 'kunnes pääsiäinen 🐣',
@@ -31,6 +31,16 @@ export const translations = {
   holidayRegion: {
     chooseTitle: 'Valitse juhlapyhät',
     sameAsLanguage: 'Kuten kieli',
+  },
+  settings: {
+    chooseTitle: 'Asetukset',
+    theme: 'Teema',
+    themeLight: 'Vaihda vaaleaan teemaan',
+    themeDark: 'Vaihda tummaan teemaan',
+  },
+  weekendStart: {
+    chooseTitle: 'Milloin viikonloppu alkaa?',
+    fridayLabel: 'Perjantai',
   },
   footer: {
     tollerudProject: 'A Tollerud Project.',

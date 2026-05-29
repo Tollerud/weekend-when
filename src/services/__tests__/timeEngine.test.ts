@@ -111,7 +111,7 @@ describe('timeEngine', () => {
         nextHolidayAfterToday: { date: '2026-11-30', label: 'Mandagsholiday', nameEn: 'Monday Holiday' },
         holidayCountryCode: 'NO',
       })
-      expect(state.message).toContain('til klokken er 16:00')
+      expect(state.message).toContain('til klokken er 16:00.')
       expect(state.message).not.toContain('mandagsholiday')
     })
 
@@ -225,6 +225,26 @@ describe('timeEngine', () => {
     })
   })
   
+  describe('Weekend start hour', () => {
+    it('should use custom weekend start hour in countdown copy', () => {
+      const now = osloTime(2024, 1, 15, 10) // Monday 10:00
+      const state = getAppState(now, t, { weekendStartHour: 14 })
+      expect(state.message).toContain('til klokken er 14:00.')
+    })
+
+    it('should treat Friday 14:00 as weekend when start hour is 14', () => {
+      const now = osloTime(2024, 1, 19, 14) // Friday 14:00
+      const state = getAppState(now, t, { weekendStartHour: 14 })
+      expect(state.heroTitle).toBe('Det er helg! 🍻')
+    })
+
+    it('should show pre-beer hour one hour before custom weekend start', () => {
+      const now = osloTime(2024, 1, 19, 13) // Friday 13:00
+      const state = getAppState(now, t, { weekendStartHour: 14 })
+      expect(state.heroTitle).toBe('Ei litta før-øl nå? 🤫')
+    })
+  })
+
   describe('Timezone Handling', () => {
     it('should always use Europe/Oslo timezone', () => {
       // Create time in UTC and verify it's converted to Oslo
