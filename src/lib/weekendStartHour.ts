@@ -1,3 +1,5 @@
+import type { AppLanguage } from './languageCountry'
+
 export const WEEKEND_START_HOUR_OPTIONS = [12, 13, 14, 15, 16, 17] as const
 
 export type WeekendStartHour = (typeof WEEKEND_START_HOUR_OPTIONS)[number]
@@ -10,7 +12,16 @@ export function isWeekendStartHour(value: number): value is WeekendStartHour {
   return (WEEKEND_START_HOUR_OPTIONS as readonly number[]).includes(value)
 }
 
-export function formatWeekendStartTime(hour: number): string {
+/** Formats a weekend-start hour for display (12h for English, 24h for Nordic locales). */
+export function formatWeekendStartTime(hour: number, language: AppLanguage = 'no'): string {
+  if (language === 'en') {
+    const date = new Date(2000, 0, 1, hour, 0, 0)
+    return new Intl.DateTimeFormat('en-US', {
+      hour: 'numeric',
+      minute: '2-digit',
+      hour12: true,
+    }).format(date)
+  }
   return `${String(hour).padStart(2, '0')}:00`
 }
 

@@ -3,20 +3,19 @@
 import { useLanguage } from '@/contexts/LanguageContext'
 import { useState } from 'react'
 
-const languages = [
-  { code: 'no' as const, flag: '🇳🇴', name: 'Norsk' },
-  { code: 'en' as const, flag: '🇬🇧', name: 'English' },
-  { code: 'is' as const, flag: '🇮🇸', name: 'Íslenska' },
-  { code: 'sv' as const, flag: '🇸🇪', name: 'Svenska' },
-  { code: 'da' as const, flag: '🇩🇰', name: 'Dansk' },
-  { code: 'fi' as const, flag: '🇫🇮', name: 'Suomi' },
-]
+const LANGUAGE_CODES = ['no', 'en', 'is', 'sv', 'da', 'fi'] as const
+const LANGUAGE_FLAGS: Record<(typeof LANGUAGE_CODES)[number], string> = {
+  no: '🇳🇴',
+  en: '🇬🇧',
+  is: '🇮🇸',
+  sv: '🇸🇪',
+  da: '🇩🇰',
+  fi: '🇫🇮',
+}
 
 export default function LanguageToggle() {
   const { language, setLanguage, t } = useLanguage()
   const [isOpen, setIsOpen] = useState(false)
-  
-  const currentLang = languages.find(l => l.code === language) || languages[0]
 
   return (
     <div className="relative">
@@ -27,7 +26,7 @@ export default function LanguageToggle() {
         aria-label={t.languageSelector.chooseTitle}
         aria-expanded={isOpen}
       >
-        {currentLang.flag}
+        {LANGUAGE_FLAGS[language]}
       </button>
       
       {isOpen && (
@@ -41,20 +40,20 @@ export default function LanguageToggle() {
             <p className="px-4 py-2 text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400 border-b dark:border-gray-700">
               {t.languageSelector.chooseTitle}
             </p>
-            {languages.map((lang) => (
+            {LANGUAGE_CODES.map((code) => (
               <button
                 type="button"
-                key={lang.code}
+                key={code}
                 onClick={() => {
-                  setLanguage(lang.code)
+                  setLanguage(code)
                   setIsOpen(false)
                 }}
                 className={`w-full text-left px-4 py-2.5 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors flex items-center gap-2 text-sm dark:text-gray-200 text-gray-900 ${
-                  language === lang.code ? 'bg-gray-100 dark:bg-gray-700' : ''
+                  language === code ? 'bg-gray-100 dark:bg-gray-700' : ''
                 }`}
               >
-                <span className="text-xl" aria-hidden>{lang.flag}</span>
-                <span>{lang.name}</span>
+                <span className="text-xl" aria-hidden>{LANGUAGE_FLAGS[code]}</span>
+                <span>{t.languageSelector.languages[code]}</span>
               </button>
             ))}
           </div>

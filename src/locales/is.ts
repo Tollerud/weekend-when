@@ -27,6 +27,14 @@ export const translations = {
   },
   languageSelector: {
     chooseTitle: 'Veldu tungumál',
+    languages: {
+      no: 'Norska',
+      en: 'Enska',
+      is: 'Íslenska',
+      sv: 'Sænska',
+      da: 'Danska',
+      fi: 'Finnska',
+    },
   },
   holidayRegion: {
     chooseTitle: 'Veldu frídaga',
@@ -41,6 +49,8 @@ export const translations = {
   weekendStart: {
     chooseTitle: 'Hvenær byrjar helgin?',
     fridayLabel: 'Föstudagur',
+    sectionSubtitle: 'Föstudagur · Hvenær byrjar helgin?',
+    timeOption: 'Helgin byrjar kl. {time}',
   },
   footer: {
     tollerudProject: 'A Tollerud Project.',
@@ -83,5 +93,7 @@ export const translations = {
   },
   support: {
     buyMeBeer: 'Viltu bjóða mér bjór? 🥹',
+    closeModal: 'Loka',
+    modalTitle: 'Bjóddu mér bjór',
   },
 }

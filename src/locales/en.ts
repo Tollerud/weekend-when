@@ -27,6 +27,14 @@ export const translations = {
   },
   languageSelector: {
     chooseTitle: 'Choose language',
+    languages: {
+      no: 'Norwegian',
+      en: 'English',
+      is: 'Icelandic',
+      sv: 'Swedish',
+      da: 'Danish',
+      fi: 'Finnish',
+    },
   },
   holidayRegion: {
     chooseTitle: 'Choose holidays',
@@ -41,6 +49,8 @@ export const translations = {
   weekendStart: {
     chooseTitle: 'When does the weekend start?',
     fridayLabel: 'Friday',
+    sectionSubtitle: 'Friday · When does the weekend start?',
+    timeOption: 'Weekend starts at {time}',
   },
   footer: {
     tollerudProject: 'A Tollerud Project.',
@@ -83,5 +93,7 @@ export const translations = {
   },
   support: {
     buyMeBeer: 'Do you want to buy me a beer? 🥹',
+    closeModal: 'Close',
+    modalTitle: 'Buy me a beer',
   },
 }

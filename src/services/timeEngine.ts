@@ -3,6 +3,7 @@ import { DateTime } from 'luxon'
 import { holidayEmoji } from '../lib/holidayEmojis'
 import { holidayLabelInCountdown } from '../lib/holidayLabel'
 import type { HolidayEntry } from '../lib/holidayTypes'
+import type { AppLanguage } from '../lib/languageCountry'
 import { DEFAULT_WEEKEND_START_HOUR, formatWeekendStartTime } from '../lib/weekendStartHour'
 import { getFridayCountdownSuffixKey, resolveMessageSuffix } from './customDayMessages'
 import type { Translations } from '../types/translations'
@@ -22,6 +23,8 @@ export interface GetAppStateOptions {
   holidayCountryCode?: string
   /** Hour on Friday when the weekend starts (12–17). Default 16. */
   weekendStartHour?: number
+  /** Locale used when formatting weekend start times in countdown copy. */
+  language?: AppLanguage
 }
 
 export type { Translations }
@@ -38,8 +41,15 @@ function resolveWeekendStartHour(options?: GetAppStateOptions): number {
   return hour
 }
 
-function countdownUntilWeekendSuffix(t: Translations, weekendStartHour: number): string {
-  return t.message.countdownUntilWeekend.replace('{time}', formatWeekendStartTime(weekendStartHour))
+function countdownUntilWeekendSuffix(
+  t: Translations,
+  weekendStartHour: number,
+  language: AppLanguage,
+): string {
+  return t.message.countdownUntilWeekend.replace(
+    '{time}',
+    formatWeekendStartTime(weekendStartHour, language),
+  )
 }
 
 /**
@@ -264,7 +274,8 @@ function getPrimaryMessage(
     return `${t.message.itsJust} ${countdown} ${t.message.countdownToLillelørdag}`
   }
 
-  return `${t.message.itsJust} ${countdown} ${countdownUntilWeekendSuffix(t, weekendStartHour)}`
+  const language = options?.language ?? 'no'
+  return `${t.message.itsJust} ${countdown} ${countdownUntilWeekendSuffix(t, weekendStartHour, language)}`
 }
 
 /**

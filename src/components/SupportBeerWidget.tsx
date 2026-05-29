@@ -64,13 +64,13 @@ export default function SupportBeerWidget() {
               type="button"
               onClick={() => setIsModalOpen(false)}
               className="absolute right-3 top-3 z-10 rounded-full bg-white/90 px-3 py-1 text-sm font-semibold text-gray-700 hover:bg-white dark:bg-gray-800 dark:text-gray-200 dark:hover:bg-gray-700"
-              aria-label="Close support modal"
+              aria-label={t.support.closeModal}
             >
               ×
             </button>
             <iframe
               src={BUY_ME_BEER_IFRAME_URL}
-              title="Buy me a beer"
+              title={t.support.modalTitle}
               className="h-full w-full border-0"
             />
           </div>

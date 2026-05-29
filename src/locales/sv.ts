@@ -27,6 +27,14 @@ export const translations = {
   },
   languageSelector: {
     chooseTitle: 'Välj språk',
+    languages: {
+      no: 'Norska',
+      en: 'Engelska',
+      is: 'Isländska',
+      sv: 'Svenska',
+      da: 'Danska',
+      fi: 'Finska',
+    },
   },
   holidayRegion: {
     chooseTitle: 'Välj helgdagar',
@@ -41,6 +49,8 @@ export const translations = {
   weekendStart: {
     chooseTitle: 'När börjar helgen?',
     fridayLabel: 'Fredag',
+    sectionSubtitle: 'Fredag · När börjar helgen?',
+    timeOption: 'Helgen börjar kl. {time}',
   },
   footer: {
     tollerudProject: 'A Tollerud Project.',
@@ -83,5 +93,7 @@ export const translations = {
   },
   support: {
     buyMeBeer: 'Vill du bjuda mig på en öl? 🥹',
+    closeModal: 'Stäng',
+    modalTitle: 'Bjud mig på en öl',
   },
 }

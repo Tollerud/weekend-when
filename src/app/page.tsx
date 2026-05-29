@@ -267,6 +267,7 @@ export default function Home() {
         nextHolidayAfterToday: nextHoliday,
         holidayCountryCode: holidayRegion.effectiveCountry,
         weekendStartHour,
+        language,
       })
       setState(newState)
       renderMiniWindowContent(newState, isDark)
@@ -340,7 +341,7 @@ export default function Home() {
       miniWindowRef.current = null
       miniWindowConfettiRef.current = null
     }
-  }, [t, holidayByDate, holidayRegion.effectiveCountry, isDark, weekendStartHour])
+  }, [t, holidayByDate, holidayRegion.effectiveCountry, isDark, weekendStartHour, language])
   
   return (
     <main className="min-h-screen flex flex-col items-center dark:bg-gray-900 bg-gray-50 transition-colors duration-200">

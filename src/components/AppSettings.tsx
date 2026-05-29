@@ -5,21 +5,23 @@ import { useMemo, useState } from 'react'
 import { useLanguage } from '@/contexts/LanguageContext'
 import type { AppLanguage } from '@/lib/languageCountry'
 import { HOLIDAY_COUNTRY_OPTIONS, type HolidayCountryCode } from '@/lib/holidayRegions'
+
+const LANGUAGE_CODES = ['no', 'en', 'is', 'sv', 'da', 'fi'] as const satisfies readonly AppLanguage[]
+
+const LANGUAGE_FLAGS: Record<AppLanguage, string> = {
+  no: '🇳🇴',
+  en: '🇬🇧',
+  is: '🇮🇸',
+  sv: '🇸🇪',
+  da: '🇩🇰',
+  fi: '🇫🇮',
+}
 import {
   formatWeekendStartTime,
   WEEKEND_START_HOUR_OPTIONS,
   type WeekendStartHour,
 } from '@/lib/weekendStartHour'
 import type { Translations } from '@/types/translations'
-
-const languages = [
-  { code: 'no' as const, flag: '🇳🇴', name: 'Norsk' },
-  { code: 'en' as const, flag: '🇬🇧', name: 'English' },
-  { code: 'is' as const, flag: '🇮🇸', name: 'Íslenska' },
-  { code: 'sv' as const, flag: '🇸🇪', name: 'Svenska' },
-  { code: 'da' as const, flag: '🇩🇰', name: 'Dansk' },
-  { code: 'fi' as const, flag: '🇫🇮', name: 'Suomi' },
-]
 
 function intlLocale(language: AppLanguage): string {
   switch (language) {
@@ -97,7 +99,7 @@ export default function AppSettings({
             <p className={sectionTitleClassName()}>{t.settings.chooseTitle}</p>
 
             <p className="px-4 pt-3 pb-1 text-xs text-gray-500 dark:text-gray-400">
-              {t.weekendStart.fridayLabel} · {t.weekendStart.chooseTitle}
+              {t.weekendStart.sectionSubtitle}
             </p>
             {WEEKEND_START_HOUR_OPTIONS.map((hour) => (
               <button
@@ -105,23 +107,27 @@ export default function AppSettings({
                 type="button"
                 onClick={() => setWeekendStartHour(hour)}
                 className={optionButtonClassName(weekendStartHour === hour)}
+                aria-label={t.weekendStart.timeOption.replace(
+                  '{time}',
+                  formatWeekendStartTime(hour, language),
+                )}
               >
-                {formatWeekendStartTime(hour)}
+                {formatWeekendStartTime(hour, language)}
               </button>
             ))}
 
             <p className={`${sectionTitleClassName()} border-t mt-1`}>{t.languageSelector.chooseTitle}</p>
-            {languages.map((lang) => (
+            {LANGUAGE_CODES.map((code) => (
               <button
-                key={lang.code}
+                key={code}
                 type="button"
-                onClick={() => setLanguage(lang.code)}
-                className={`${optionButtonClassName(language === lang.code)} flex items-center gap-2`}
+                onClick={() => setLanguage(code)}
+                className={`${optionButtonClassName(language === code)} flex items-center gap-2`}
               >
                 <span className="text-xl" aria-hidden>
-                  {lang.flag}
+                  {LANGUAGE_FLAGS[code]}
                 </span>
-                <span>{lang.name}</span>
+                <span>{t.languageSelector.languages[code]}</span>
               </button>
             ))}
 

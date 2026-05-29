@@ -27,6 +27,14 @@ export const translations = {
   },
   languageSelector: {
     chooseTitle: 'Valitse kieli',
+    languages: {
+      no: 'Norja',
+      en: 'Englanti',
+      is: 'Islanti',
+      sv: 'Ruotsi',
+      da: 'Tanska',
+      fi: 'Suomi',
+    },
   },
   holidayRegion: {
     chooseTitle: 'Valitse juhlapyhät',
@@ -41,6 +49,8 @@ export const translations = {
   weekendStart: {
     chooseTitle: 'Milloin viikonloppu alkaa?',
     fridayLabel: 'Perjantai',
+    sectionSubtitle: 'Perjantai · Milloin viikonloppu alkaa?',
+    timeOption: 'Viikonloppu alkaa klo {time}',
   },
   footer: {
     tollerudProject: 'A Tollerud Project.',
@@ -83,5 +93,7 @@ export const translations = {
   },
   support: {
     buyMeBeer: 'Haluatko tarjota minulle oluen? 🥹',
+    closeModal: 'Sulje',
+    modalTitle: 'Tarjoa minulle olut',
   },
 }
