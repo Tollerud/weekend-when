@@ -16,7 +16,7 @@
     "js-confetti": "^0.13.0",
     "luxon": "^3.4.4",
     "next": "^16.2.6",
-    "react": "^19.2.6",
+    "react": "^19.2.7",
     "react-dom": "^19.2.6",
     "vanilla-cookieconsent": "^3.1.0"
   },
@@ -32,7 +32,7 @@
     "@types/jest": "^30.0.0",
     "@types/luxon": "^3.3.7",
     "@types/node": "^25.9.1",
-    "@types/react": "^19.2.15",
+    "@types/react": "^19.2.16",
     "@types/react-dom": "^19.2.0",
     "eslint": "^9.39.4",
     "eslint-config-next": "^16.2.6",
