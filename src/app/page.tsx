@@ -77,7 +77,6 @@ export default function Home() {
   const jsConfettiRef = useRef<JSConfetti | null>(null)
   const miniWindowRef = useRef<PictureInPictureWindowLike | null>(null)
   const miniWindowConfettiRef = useRef<JSConfetti | null>(null)
-  const isFridayMiniWindowTimeRef = useRef(false)
 
   function renderMiniWindowContent(appState: AppState, isDarkTheme: boolean) {
     const miniWindow = miniWindowRef.current
@@ -239,22 +238,6 @@ export default function Home() {
     })
   }
 
-  useEffect(() => {
-    isFridayMiniWindowTimeRef.current = isFridayMiniWindowTime
-  }, [isFridayMiniWindowTime])
-
-  useEffect(() => {
-    const handlePointerDown = () => {
-      if (!miniWindowSupported) return
-      if (!isFridayMiniWindowTimeRef.current) return
-      if (miniWindowRef.current && !miniWindowRef.current.closed) return
-      void openMiniWindow(state)
-    }
-
-    window.addEventListener('pointerdown', handlePointerDown)
-    return () => window.removeEventListener('pointerdown', handlePointerDown)
-  }, [miniWindowSupported, state])
-  
   useEffect(() => {
     // Update state every second
     const tick = () => {

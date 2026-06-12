@@ -211,17 +211,6 @@ export default function TestingPage() {
     miniWindowConfettiRef.current?.addConfetti({ emojis: CONFETTI_EMOJIS })
   }
 
-  useEffect(() => {
-    const handlePointerDown = () => {
-      if (!miniWindowSupported) return
-      if (miniWindowRef.current && !miniWindowRef.current.closed) return
-      void openMiniWindow(state)
-    }
-
-    window.addEventListener('pointerdown', handlePointerDown)
-    return () => window.removeEventListener('pointerdown', handlePointerDown)
-  }, [miniWindowSupported, state])
-
   const simulateFriday1500Now = async () => {
     const friday1500 = getUpcomingFridayAtHour(15, 0)
     const nextState = applySimulationDateTime(friday1500)
