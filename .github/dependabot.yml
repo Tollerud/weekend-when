@@ -13,7 +13,3 @@ updates:
     open-pull-requests-limit: 10
     commit-message:
       prefix: "deps"
-    ignore:
-      # typescript-eslint (via eslint-config-next) does not support TS 7 yet
-      - dependency-name: "typescript"
-        versions: [">= 7.0.0"]
