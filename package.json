@@ -15,7 +15,7 @@
     "framer-motion": "^12.42.2",
     "js-confetti": "^0.13.0",
     "luxon": "^3.4.4",
-    "next": "^16.2.10",
+    "next": "^16.2.11",
     "react": "^19.2.6",
     "react-dom": "^19.2.7",
     "vanilla-cookieconsent": "^3.1.0"
