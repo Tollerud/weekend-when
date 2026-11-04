@@ -46,7 +46,7 @@ export default function RootLayout({
 }) {
   return (
     <html lang="no" suppressHydrationWarning className={`${hankenGrotesk.variable} ${jetbrainsMono.variable}`}>
-      <body className={hankenGrotesk.className}>
+      <body className={`${hankenGrotesk.className} bg-[var(--theme-background)] text-[var(--theme-foreground)]`}>
         <LanguageProvider>
           {children}
         </LanguageProvider>
