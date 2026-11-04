@@ -2,29 +2,44 @@
 @source "../../node_modules/@tollerud/footer/dist";
 @custom-variant dark (&:where(.dark, .dark *));
 
+@font-face {
+  font-family: "Departure Mono";
+  src: url('/fonts/DepartureMono-Regular.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
 :root {
   --font-heading: var(--font-sans);
   --font-label: "Departure Mono", var(--font-mono), ui-monospace, monospace;
-  --foreground-rgb: 0, 0, 0;
-  --background-start-rgb: 214, 219, 220;
-  --background-end-rgb: 255, 255, 255;
+  --foreground-rgb: 22, 23, 26;
+  --background-start-rgb: 247, 247, 245;
+  --background-end-rgb: 247, 247, 245;
+  --theme-background: #f7f7f5;
+  --theme-foreground: #16171a;
+  --theme-muted: #62646b;
+  --theme-border: #e2e2df;
+  --theme-primary: #e0ed34;
+  --theme-primary-text: #5f6700;
 }
 
 :root.dark {
-  --foreground-rgb: 255, 255, 255;
-  --background-start-rgb: 0, 0, 0;
-  --background-end-rgb: 0, 0, 0;
+  --foreground-rgb: 230, 230, 232;
+  --background-start-rgb: 17, 18, 20;
+  --background-end-rgb: 17, 18, 20;
+  --theme-background: #111214;
+  --theme-foreground: #e6e6e8;
+  --theme-muted: #8e9097;
+  --theme-border: #2a2b30;
+  --theme-primary: #e0ed34;
+  --theme-primary-text: #e0ed34;
 }
 
 body {
   font-family: var(--font-sans), sans-serif;
-  color: rgb(var(--foreground-rgb));
-  background: linear-gradient(
-      to bottom,
-      transparent,
-      rgb(var(--background-end-rgb))
-    )
-    rgb(var(--background-start-rgb));
+  color: var(--theme-foreground);
+  background: var(--theme-background);
 }
 
 @keyframes beer-fill-scale {

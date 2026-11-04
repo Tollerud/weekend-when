@@ -13,10 +13,10 @@ export default function Footer() {
         tollerudProject: t.footer.tollerudProject,
         allRightsReserved: t.footer.allRightsReserved,
       }}
-      className="border-t border-gray-200 dark:border-gray-800 bg-gray-50 dark:bg-gray-900"
-      classNameLogo="h-5 w-5 text-black dark:text-[#ffff00]"
-      classNameText="text-gray-600 dark:text-gray-400"
-      classNameLink="underline decoration-[#ffff00] decoration-[3px] underline-offset-[4px] hover:opacity-80 transition-opacity"
+      className="border-t border-[var(--theme-border)] bg-[var(--theme-background)]"
+      classNameLogo="h-5 w-5 text-[var(--theme-foreground)] dark:text-[var(--theme-primary)]"
+      classNameText="text-[var(--theme-muted)]"
+      classNameLink="underline decoration-[var(--theme-primary)] decoration-[3px] underline-offset-[4px] hover:opacity-80 transition-opacity"
     />
   )
 }
