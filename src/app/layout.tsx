@@ -1,8 +1,6 @@
 import type { Metadata } from 'next'
 import { Inter } from 'next/font/google'
 import { LanguageProvider } from '@/contexts/LanguageContext'
-import CookieConsentClient from '@/components/CookieConsentClient'
-import 'vanilla-cookieconsent/dist/cookieconsent.css'
 import './globals.css'
 
 const inter = Inter({ 
@@ -44,7 +42,6 @@ export default function RootLayout({
   return (
     <html lang="no" suppressHydrationWarning className={inter.variable}>
       <body className={inter.className}>
-        <CookieConsentClient />
         <LanguageProvider>
           {children}
         </LanguageProvider>

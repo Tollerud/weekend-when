@@ -17,8 +17,7 @@
     "luxon": "^3.4.4",
     "next": "^16.4.5",
     "react": "^19.3.1",
-    "react-dom": "^19.3.1",
-    "vanilla-cookieconsent": "^3.1.0"
+    "react-dom": "^19.3.1"
   },
   "overrides": {
     "postcss": "^8.5.32"
