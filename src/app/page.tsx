@@ -8,15 +8,17 @@ import { useLanguage } from '@/contexts/LanguageContext'
 import { useHolidayRegionCountry } from '@/hooks/useHolidayRegionCountry'
 import { useWeekendStartHour } from '@/hooks/useWeekendStartHour'
 import { useNationalHolidays } from '@/hooks/useNationalHolidays'
+import { PictureInPicture2 } from 'lucide-react'
 import AppSettings from '@/components/AppSettings'
-import SupportBeerWidget from '@/components/SupportBeerWidget'
 import { findNextHolidayAfter } from '@/lib/holidayUtils'
-import HeroTitle from '@/components/HeroTitle'
-import MessageDisplay from '@/components/MessageDisplay'
-import FridayCountdown from '@/components/FridayCountdown'
+import { intlLocale } from '@/lib/intlLocale'
+import CountdownClock from '@/components/CountdownClock'
+import WeekStrip from '@/components/WeekStrip'
 import Footer from '@/components/Footer'
 import BeerBottlesIcon from '@/components/BeerBottlesIcon'
 import BarFinder from '@/components/BarFinder'
+import { Logo } from '@/components/shared/logo'
+import { Button } from '@/components/ui/button'
 
 function getBrowserDateTime(): DateTime {
   // Try to use the browser's reported timezone; fall back to environment default
@@ -68,6 +70,8 @@ export default function Home() {
     return getAppState(now, t)
   })
   
+  const [now, setNow] = useState<DateTime>(() => getInitialDateTime())
+  const [ready, setReady] = useState(false)
   const [isDark, setIsDark] = useState(false)
   const [miniWindowSupported, setMiniWindowSupported] = useState(false)
   const [isMiniWindowOpen, setIsMiniWindowOpen] = useState(false)
@@ -135,18 +139,19 @@ export default function Home() {
           :root { color-scheme: light dark; }
           body {
             margin: 0;
-            font-family: Inter, system-ui, sans-serif;
+            font-family: "Hanken Grotesk", system-ui, sans-serif;
             display: flex;
             align-items: center;
             justify-content: center;
             height: 100vh;
             transition: background 200ms ease, color 200ms ease;
           }
-          body.theme-light { background: #f8fafc; color: #111827; }
-          body.theme-dark { background: #111827; color: #f9fafb; }
-          .wrap { text-align: center; padding: 16px; }
-          .title { font-size: 1.25rem; font-weight: 700; margin-bottom: 12px; }
-          .countdown { font-size: 1.65rem; font-weight: 800; line-height: 1.2; }
+          /* Tollerud Theme colours (background, foreground, lime accent). */
+          body.theme-light { background: #f7f7f5; color: #16171a; --accent: #5f6700; }
+          body.theme-dark { background: #111214; color: #e6e6e8; --accent: #e0ed34; }
+          .wrap { text-align: left; padding: 20px; width: 100%; box-sizing: border-box; }
+          .title { font-size: 0.8rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--accent); margin-bottom: 10px; }
+          .countdown { font-size: 1.6rem; font-weight: 600; letter-spacing: -0.02em; line-height: 1.15; }
           #mini-confetti {
             position: fixed;
             inset: 0;
@@ -200,14 +205,15 @@ export default function Home() {
     )
 
     const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)')
-    const savedTheme = window.localStorage.getItem('theme')
-    if (savedTheme === 'dark') {
-      setIsDark(true)
-    } else if (savedTheme === 'light') {
-      setIsDark(false)
-    } else {
-      setIsDark(mediaQuery.matches)
+    // Same rule as the inline script in layout.tsx: a saved choice wins, otherwise the system.
+    let saved: string | null = null
+    try {
+      saved = window.localStorage.getItem('theme')
+    } catch {
+      // Storage can be blocked.
     }
+    setIsDark(saved === 'dark' || (saved !== 'light' && mediaQuery.matches))
+    setReady(true)
 
     const handleChange = (e: MediaQueryListEvent) => {
       // Only follow system changes when there is no manual override.
@@ -221,7 +227,8 @@ export default function Home() {
   }, [])
   
   useEffect(() => {
-    // Apply dark mode class
+    // Apply dark mode class (only after reading the choice the layout script made)
+    if (!ready) return
     if (isDark) {
       document.documentElement.classList.add('dark')
     } else {
@@ -229,14 +236,15 @@ export default function Home() {
     }
 
     renderMiniWindowContent(state, isDark)
-  }, [isDark, state])
+  }, [isDark, state, ready])
 
-  const handleThemeToggle = () => {
-    setIsDark((prev) => {
-      const next = !prev
-      window.localStorage.setItem('theme', next ? 'dark' : 'light')
-      return next
-    })
+  const handleThemeChange = (dark: boolean) => {
+    try {
+      window.localStorage.setItem('theme', dark ? 'dark' : 'light')
+    } catch {
+      // Storage can be blocked; the choice still applies for this visit.
+    }
+    setIsDark(dark)
   }
 
   useEffect(() => {
@@ -244,8 +252,10 @@ export default function Home() {
   }, [isFridayMiniWindowTime])
 
   useEffect(() => {
-    const handlePointerDown = () => {
+    const handlePointerDown = (event: PointerEvent) => {
       if (!miniWindowSupported) return
+      // Let buttons, links and dialogs do their own thing; opening the mini window would swallow the click.
+      if (event.target instanceof Element && event.target.closest('button, a, input, [role="dialog"]')) return
       if (!isFridayMiniWindowTimeRef.current) return
       if (miniWindowRef.current && !miniWindowRef.current.closed) return
       void openMiniWindow(state)
@@ -269,6 +279,7 @@ export default function Home() {
         weekendStartHour,
       })
       setState(newState)
+      setNow(now)
       renderMiniWindowContent(newState, isDark)
       
       // Show PiP button on Friday from 09:00 until one hour after weekend start
@@ -342,48 +353,78 @@ export default function Home() {
     }
   }, [t, holidayByDate, holidayRegion.effectiveCountry, isDark, weekendStartHour])
   
+  const locale = intlLocale(language)
+  const nowLabel = now.setLocale(locale).toFormat('cccc HH:mm')
+
   return (
-    <main className="min-h-screen flex flex-col items-center dark:bg-gray-900 bg-gray-50 transition-colors duration-200">
-      <div className="max-w-4xl w-full space-y-8 flex-1 flex flex-col justify-center px-8 pt-8">
-        <div className="flex justify-center mb-4">
-          <BeerBottlesIcon className="w-24 h-24 text-black dark:text-[#ffff00]" style={{ width: '6rem', height: '6rem' }} />
+    <div className="mx-auto flex min-h-dvh w-full max-w-3xl flex-col gap-10 px-4 py-6 sm:px-6 sm:py-10">
+      <header className="flex items-center justify-between gap-4">
+        <div className="flex items-center gap-3">
+          <Logo size={34} />
+          <span className="flex flex-col leading-none">
+            <span className="text-lg leading-tight font-semibold tracking-tight">{t.site.name}</span>
+            <span className="eyebrow text-muted-foreground">
+              {ready ? now.setLocale(locale).toFormat('d. LLLL') : '\u00a0'}
+            </span>
+          </span>
         </div>
-        <HeroTitle title={state.heroTitle} />
-        <div>
-          <MessageDisplay message={state.message} />
-          <FridayCountdown message={state.fridayMessage} />
-        </div>
-        <div className="mt-4 flex justify-center">
-          <BarFinder />
-        </div>
-        {miniWindowSupported && isFridayMiniWindowTime && (
-          <div className="flex justify-center">
-            <button
-              onClick={() => void openMiniWindow(state)}
-              className="inline-flex items-center rounded-full bg-gray-200 px-5 py-2 text-sm font-semibold text-gray-900 shadow-sm transition hover:bg-gray-300 dark:bg-gray-700 dark:text-gray-100 dark:hover:bg-gray-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gray-400 focus-visible:ring-offset-2 focus-visible:ring-offset-transparent"
-              aria-label={t.pip.showButton}
-              title={t.pip.showButton}
-            >
-              {t.pip.showButton}
-            </button>
-          </div>
-        )}
-      </div>
-      
-      <div className="w-full flex items-end justify-between gap-2 mb-4 px-4">
-        <SupportBeerWidget />
         <AppSettings
           t={t}
           isDark={isDark}
-          onThemeToggle={handleThemeToggle}
+          onThemeChange={handleThemeChange}
           weekendStartHour={weekendStartHour}
           setWeekendStartHour={setWeekendStartHour}
           regionOverride={holidayRegion.regionOverride}
           setRegionOverride={holidayRegion.setRegionOverride}
         />
-      </div>
+      </header>
+
+      {/* Everything below depends on the visitor's clock, so it renders on the client only. */}
+      {!ready ? (
+        <main aria-busy className="min-h-[60dvh]" />
+      ) : (
+      <main className="flex flex-col gap-10 animate-in fade-in duration-500">
+        <section className="flex items-start justify-between gap-4 pt-2 sm:pt-8">
+          <div className="min-w-0">
+            <p className="eyebrow flex items-center gap-2 text-muted-foreground">
+              <span aria-hidden className="size-2 animate-pulse rounded-full bg-primary" />
+              {nowLabel}
+            </p>
+            <h1 className="mt-3 text-[clamp(3rem,13vw,7.5rem)] leading-[0.9] font-semibold tracking-[-0.05em] text-balance">
+              {state.heroTitle}
+            </h1>
+          </div>
+          <BeerBottlesIcon className="mt-1 h-auto w-14 shrink-0 text-primary-text sm:w-32" />
+        </section>
+
+        {state.countdown ? (
+          <CountdownClock countdown={state.countdown} t={t} />
+        ) : (
+          <p className="max-w-xl text-2xl text-foreground sm:text-3xl">{state.message}</p>
+        )}
+
+        <div className="flex flex-wrap items-center gap-3 empty:hidden">
+          <BarFinder />
+          {miniWindowSupported && isFridayMiniWindowTime && (
+            <Button variant="outline" size="lg" className="h-11" onClick={() => void openMiniWindow(state)}>
+              <PictureInPicture2 />
+              {t.pip.showButton}
+            </Button>
+          )}
+        </div>
+
+        <WeekStrip
+          now={now}
+          locale={locale}
+          weekendStartHour={weekendStartHour}
+          holidayByDate={holidayByDate}
+          caption={now.weekday >= 6 ? undefined : state.fridayMessage}
+          t={t}
+        />
+      </main>
+      )}
 
       <Footer />
-    </main>
+    </div>
   )
 }

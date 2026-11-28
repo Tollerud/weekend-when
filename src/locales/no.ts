@@ -1,4 +1,7 @@
 export const translations = {
+  site: {
+    name: 'Er det helg?',
+  },
   heroTitle: {
     holdOut: 'Hold ut!',
     veryClose: 'Veldig nære!',
@@ -37,6 +40,8 @@ export const translations = {
     theme: 'Tema',
     themeLight: 'Bytt til lyst tema',
     themeDark: 'Bytt til mørkt tema',
+    light: 'Lys',
+    dark: 'Mørk',
   },
   weekendStart: {
     chooseTitle: 'Når starter helgen?',
@@ -44,7 +49,6 @@ export const translations = {
   },
   footer: {
     tollerudProject: 'A Tollerud Project.',
-    allRightsReserved: 'All rights reserved.',
   },
   timeUnits: {
     time: 'time',
@@ -83,5 +87,12 @@ export const translations = {
   },
   support: {
     buyMeBeer: 'Vil du spandere en øl på meg? 🥹',
+    short: 'Spander en øl',
+  },
+  week: {
+    title: 'Uka',
+    littleSaturday: 'Lillelørdag',
+    weekend: 'Helg',
+    holiday: 'Fridag',
   },
 }

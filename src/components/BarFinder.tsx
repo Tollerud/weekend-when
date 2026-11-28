@@ -3,6 +3,15 @@ import { usePathname } from 'next/navigation'
 import { useLanguage } from '@/contexts/LanguageContext'
 import { DateTime } from 'luxon'
 
+import { Button } from '@/components/ui/button'
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog'
+
 type GooglePlace = {
   displayName?: {
     text?: string
@@ -376,10 +385,6 @@ export default function BarFinder() {
     )
   }
 
-  const handleClose = () => {
-    setIsOpen(false)
-  }
-
   const visibleBars = showAll ? bars : bars.slice(0, 5)
 
   if (!enabled) {
@@ -387,109 +392,83 @@ export default function BarFinder() {
   }
 
   return (
-    <>
-      <div className="flex min-h-[5rem] items-center justify-center">
-        <button
-          type="button"
-          onClick={handleOpen}
-          className="inline-flex items-center gap-2 rounded-full bg-amber-500 px-7 py-3 text-base font-semibold text-white shadow-md transition hover:bg-amber-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 focus-visible:ring-offset-2 focus-visible:ring-offset-transparent"
-        >
-          <span>{t.bars.button}</span>
-          <span aria-hidden="true">🍻</span>
-        </button>
-      </div>
+    <Dialog open={isOpen} onOpenChange={setIsOpen}>
+      <Button size="lg" onClick={handleOpen} className="h-11 px-6 text-base">
+        {t.bars.button}
+        <span aria-hidden="true">🍻</span>
+      </Button>
+      <DialogContent closeLabel={t.bars.close} className="max-h-[85dvh] gap-0 overflow-hidden p-0 sm:max-w-md">
+        <DialogHeader className="border-b p-5 pr-12">
+          <p className="eyebrow text-muted-foreground">{t.weekendStart.fridayLabel}</p>
+          <DialogTitle className="text-xl">{t.bars.title}</DialogTitle>
+          <DialogDescription className="sr-only">{t.bars.loading}</DialogDescription>
+        </DialogHeader>
+        <div className="flex min-h-0 flex-col gap-3 overflow-y-auto p-5">
+          {isLoading && (
+            <p className="flex items-center gap-2 text-sm text-muted-foreground">
+              <span aria-hidden className="size-2 animate-pulse rounded-full bg-primary" />
+              {t.bars.loading}
+            </p>
+          )}
 
-      {isOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 px-4">
-          <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl dark:bg-gray-900">
-            <div className="mb-4 flex items-center justify-between gap-4">
-              <h2 className="text-lg font-semibold text-gray-900 dark:text-gray-100">
-                {t.bars.title}
-              </h2>
-              <button
-                type="button"
-                onClick={handleClose}
-                className="rounded-full bg-gray-100 px-3 py-1 text-sm text-gray-700 hover:bg-gray-200 dark:bg-gray-800 dark:text-gray-200 dark:hover:bg-gray-700"
-                aria-label={t.bars.close}
-              >
-                ×
-              </button>
-            </div>
+          {!isLoading && error && <p className="text-sm text-destructive">{t.bars.error}</p>}
 
-            {isLoading && (
-              <p className="text-sm text-gray-700 dark:text-gray-200">{t.bars.loading}</p>
-            )}
+          {!isLoading && usingFallback && (
+            <p className="rounded-md border border-warning/40 bg-warning/10 p-3 text-xs text-foreground">
+              {t.bars.fallbackWarning}
+            </p>
+          )}
 
-            {!isLoading && error && (
-              <p className="text-sm text-red-600 dark:text-red-400">{t.bars.error}</p>
-            )}
-
-            {!isLoading && usingFallback && (
-              <div className="mb-3 rounded-md bg-amber-50 p-3 text-xs text-amber-900 dark:bg-amber-900/20 dark:text-amber-200">
-                {t.bars.fallbackWarning}
-              </div>
-            )}
-
-            {!isLoading && !error && visibleBars.length > 0 && (
-              <div className="mt-2 max-h-80 space-y-4 overflow-y-auto pr-1">
-                {visibleBars.map((bar) => {
-                  const searchQuery = `${bar.name} ${bar.address}`.trim()
-                  const mapsUrl = searchQuery
-                    ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
-                        searchQuery
-                      )}`
-                    : undefined
+          {!isLoading && !error && visibleBars.length > 0 && (
+            <ol className="flex flex-col divide-y rounded-lg border bg-card">
+              {visibleBars.map((bar, index) => {
+                const searchQuery = `${bar.name} ${bar.address}`.trim()
+                const mapsUrl = searchQuery
+                  ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(searchQuery)}`
+                  : undefined
 
                 return (
-                  <div
-                    key={bar.id}
-                    className="rounded-xl border border-gray-200 bg-gray-50 p-3 text-sm dark:border-gray-700 dark:bg-gray-800"
-                  >
-                    <div className="flex items-center justify-between gap-3">
-                      <div>
-                        <div className="font-semibold text-gray-900 dark:text-gray-100">
-                          {bar.emoji} {bar.name}
-                        </div>
-                        {bar.address && (
-                          <div className="text-gray-700 dark:text-gray-200">{bar.address}</div>
-                        )}
-                        {typeof bar.distanceMeters === 'number' && (
-                          <div className="text-xs text-gray-500 dark:text-gray-400">
-                            {Math.round(bar.distanceMeters)} {t.bars.distanceSuffix}
-                          </div>
-                        )}
-                      </div>
+                  <li key={bar.id} className="flex items-center gap-3 p-3">
+                    <span aria-hidden className="w-5 shrink-0 text-center font-mono text-xs text-muted-foreground tabular-nums">
+                      {index + 1}
+                    </span>
+                    <span aria-hidden className="text-xl">
+                      {bar.emoji}
+                    </span>
+                    <div className="min-w-0 flex-1">
+                      <div className="truncate font-medium">{bar.name}</div>
+                      {bar.address && <div className="truncate text-sm text-muted-foreground">{bar.address}</div>}
+                    </div>
+                    <div className="flex shrink-0 flex-col items-end gap-1">
+                      {typeof bar.distanceMeters === 'number' && (
+                        <span className="font-mono text-xs text-muted-foreground tabular-nums">
+                          {Math.round(bar.distanceMeters)} m
+                        </span>
+                      )}
                       {mapsUrl && (
                         <a
                           href={mapsUrl}
                           target="_blank"
                           rel="noreferrer"
-                          className="ml-2 whitespace-nowrap text-xs font-semibold text-amber-600 hover:text-amber-700 dark:text-amber-400 dark:hover:text-amber-300"
+                          className="text-xs font-medium whitespace-nowrap text-primary-text underline-offset-4 hover:underline"
                         >
-                          {t.bars.takeMeThere}
+                          {t.bars.takeMeThere} ↗
                         </a>
                       )}
                     </div>
-                  </div>
-                )})}
-              </div>
-            )}
+                  </li>
+                )
+              })}
+            </ol>
+          )}
 
-            {!isLoading && !error && bars.length > 5 && !showAll && (
-              <div className="mt-4 flex justify-center">
-                <button
-                  type="button"
-                  onClick={() => setShowAll(true)}
-                  className="text-sm font-medium text-amber-600 hover:text-amber-700 dark:text-amber-400 dark:hover:text-amber-300"
-                >
-                  {t.bars.showMore}
-                </button>
-              </div>
-            )}
-          </div>
+          {!isLoading && !error && bars.length > 5 && !showAll && (
+            <Button variant="outline" onClick={() => setShowAll(true)} className="self-center">
+              {t.bars.showMore}
+            </Button>
+          )}
         </div>
-      )}
-    </>
+      </DialogContent>
+    </Dialog>
   )
 }
-

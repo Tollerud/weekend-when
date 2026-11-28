@@ -7,9 +7,19 @@ import { DEFAULT_WEEKEND_START_HOUR, formatWeekendStartTime } from '../lib/weeke
 import { getFridayCountdownSuffixKey, resolveMessageSuffix } from './customDayMessages'
 import type { Translations } from '../types/translations'
 
+/** The running countdown in the primary message, split out so the UI can draw it as a clock. */
+export interface Countdown {
+  hours: number
+  minutes: number
+  seconds: number
+  /** What the countdown is to, e.g. "until it's weekend 🍾". */
+  label: string
+}
+
 export interface AppState {
   heroTitle: string
   message: string
+  countdown?: Countdown
   fridayMessage?: string
 }
 
@@ -186,6 +196,11 @@ function getHeroTitle(now: DateTime, t: Translations, weekendStartHour: number):
   return t.heroTitle.holdOut
 }
 
+function withCountdown(t: Translations, time: TimeUnits, label: string): { message: string; countdown: Countdown } {
+  const countdown = formatCountdown(time.hours, time.minutes, time.seconds, t)
+  return { message: `${t.message.itsJust} ${countdown} ${label}`, countdown: { ...time, label } }
+}
+
 /**
  * Gets the primary status message
  */
@@ -194,7 +209,7 @@ function getPrimaryMessage(
   t: Translations,
   weekendStartHour: number,
   options?: GetAppStateOptions,
-): string {
+): { message: string; countdown?: Countdown } {
   const day = now.weekday // 1 = Monday, 7 = Sunday
   const hour = now.hour
   const preBeerHour = weekendStartHour - 1
@@ -207,43 +222,41 @@ function getPrimaryMessage(
       : undefined
   
   if (hour >= 0 && hour < 6) {
-    return t.message.shouldSleep
+    return { message: t.message.shouldSleep }
   }
   
   if (day === 6) {
-    return t.message.saturdayBeer
+    return { message: t.message.saturdayBeer }
   }
   
   if (day === 7) {
-    return t.message.approachingMonday
+    return { message: t.message.approachingMonday }
   }
   
   if (day === 5 && hour >= weekendStartHour) {
-    return t.message.wellDeservedBeer
+    return { message: t.message.wellDeservedBeer }
   }
   
   if (day === 5 && hour >= 6 && hour < weekendStartHour) {
     const time = getTimeUntilWeekendStartToday(now, weekendStartHour)
-    const countdown = formatCountdown(time.hours, time.minutes, time.seconds, t)
     const customKey = getFridayCountdownSuffixKey(isoDate)
     if (customKey) {
-      return `${t.message.itsJust} ${countdown} ${resolveMessageSuffix(t.message, customKey)}`
+      return withCountdown(t, time, resolveMessageSuffix(t.message, customKey))
     }
     if (holidaySuffix) {
-      return `${t.message.itsJust} ${countdown} ${holidaySuffix}`
+      return withCountdown(t, time, holidaySuffix)
     }
-    return `${t.message.itsJust} ${countdown} ${t.message.countdownToHelg}`
+    return withCountdown(t, time, t.message.countdownToHelg)
   }
   
   if (hour >= weekendStartHour) {
-    return t.message.timeToGoHome
+    return { message: t.message.timeToGoHome }
   }
   
   const time = getTimeUntilWeekendStartToday(now, weekendStartHour)
-  const countdown = formatCountdown(time.hours, time.minutes, time.seconds, t)
   
   if (holidaySuffix) {
-    return `${t.message.itsJust} ${countdown} ${holidaySuffix}`
+    return withCountdown(t, time, holidaySuffix)
   }
 
   const next = options?.nextHolidayAfterToday
@@ -256,15 +269,15 @@ function getPrimaryMessage(
       daysUntil <= NEXT_HOLIDAY_COUNTDOWN_MAX_DAYS &&
       holidayComesBeforeWeekend
     ) {
-      return `${t.message.itsJust} ${countdown} ${formatHolidayCountdownSuffix(t, next.label, next.nameEn || next.label, cc)}`
+      return withCountdown(t, time, formatHolidayCountdownSuffix(t, next.label, next.nameEn || next.label, cc))
     }
   }
 
   if (day === 3) {
-    return `${t.message.itsJust} ${countdown} ${t.message.countdownToLillelørdag}`
+    return withCountdown(t, time, t.message.countdownToLillelørdag)
   }
 
-  return `${t.message.itsJust} ${countdown} ${countdownUntilWeekendSuffix(t, weekendStartHour)}`
+  return withCountdown(t, time, countdownUntilWeekendSuffix(t, weekendStartHour))
 }
 
 /**
@@ -303,7 +316,7 @@ export function getAppState(now: DateTime, t: Translations, options?: GetAppStat
   const weekendStartHour = resolveWeekendStartHour(options)
   return {
     heroTitle: getHeroTitle(now, t, weekendStartHour),
-    message: getPrimaryMessage(now, t, weekendStartHour, options),
+    ...getPrimaryMessage(now, t, weekendStartHour, options),
     fridayMessage: getFridayMessage(now, t, weekendStartHour),
   }
 }
