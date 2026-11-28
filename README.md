@@ -27,7 +27,7 @@ All times use the visitor's own browser time zone.
 
 ## Getting started
 
-You need Node.js 20 or newer.
+You need Node.js 24 (the version Vercel and CI use).
 
 ```bash
 npm install
