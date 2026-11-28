@@ -1,133 +1,89 @@
-# Weekend When
+# Er det helg? (Weekend When)
 
-A real-time weekend countdown app with Oslo-local time logic, dynamic hero title, and Friday countdown. 
+A live countdown to the weekend, little Saturday and the next public holiday, with
+Friday-afternoon confetti and a bar finder for when it's finally time.
+
+Live at **[helg.tollerud.no](https://helg.tollerud.no)** (Norwegian) and
+**[weekend.tollerud.no](https://weekend.tollerud.no)** (English).
+
+<p>
+  <img src="docs/screenshot-desktop.png" alt="Desktop: Hold ut! with a 01:39:49 countdown to little Saturday and the week strip" width="68%" />
+  <img src="docs/screenshot-phone.png" alt="Phone: Friday afternoon, 17 minutes to the weekend" width="28%" />
+</p>
 
 ## Features
 
-- ⏰ Real-time countdown updates every second
-- 🌍 Uses the visitor's browser timezone for all weekend logic
-- 🎨 Dark/light mode support
-- 📱 Responsive design
-- 🚀 Deployed on Vercel
-- 🍻 Friday bar suggestions with nearby recommendations
-- 📆 Public holidays (optional countdown copy) via [Nager.Date](https://date.nager.at/)
+- **Countdown clock** to the weekend, which starts on Friday at a time you choose (12:00 to 17:00, 16:00 by default).
+- **Lillelørdag** on Wednesdays, and the next **public holiday** when it comes before the weekend.
+- **Week strip** showing how far you are through the week, with the weekend and holidays marked.
+- **Six languages:** Norwegian, English, Swedish, Danish, Finnish and Icelandic.
+- **Nordic public holidays** from [Nager.Date](https://date.nager.at/) (no API key).
+- **Friday bar finder** (from 12:00) using your location, Google Places with a Geoapify fallback.
+- **Picture-in-picture** mini window on Friday so the countdown stays on top.
+- **Confetti** during the first hour of the weekend. Hold the bottles for a surprise.
+- Light and dark theme, following your system until you pick one.
 
-## Public holidays
+All times use the visitor's own browser time zone.
 
-The app can show **“til …”** lines tied to **public holidays** for Norway, Sweden, Denmark, Finland, or Iceland. Data comes from the free **[Nager.Date](https://date.nager.at/)** API (no API key).
+## Getting started
 
-### How it works in this repo
-
-- **Server route:** `GET /api/holidays` — Next.js proxies Nager’s `GET /api/v3/PublicHolidays/{year}/{countryCode}` for `year` and `year + 1`, merges the results, and caches responses (long `revalidate` window).
-- **Query parameters:** `country` (ISO-3166 alpha-2: `NO`, `SE`, `DK`, `FI`, `IS`), `year` (optional; defaults to current UTC year), `locale` — `local` uses each holiday’s `localName`, `en` uses English `name` for labels.
-- **Client:** The UI loads holiday maps through that route; users can pick a **holiday region** (📆) independently of UI language. Holiday **flag emojis** for national days use the selected country.
-
-There is **no** Calendarific or other paid holiday key required for this feature.
-
-## Tech Stack
-
-- **Next.js 14** (App Router)
-- **TypeScript**
-- **Luxon** (timezone-safe date/time handling)
-- **TailwindCSS** (styling)
-- **Jest** (testing)
-- **ESLint** (linting)
-
-## Friday Bar Finder
-
-On Fridays from **12:00** (noon, user’s local time) the app shows a **“Find bars nearby”** button that opens a modal with nearby bar suggestions. The feature uses the browser’s geolocation API and two place APIs:
-
-- **Primary:** [Google Places API (New)](https://developers.google.com/maps/documentation/places/web-service/overview) — `places:searchNearby` for bars, pubs, wine bars, night clubs, karaoke, and bowling alleys within 1 km.
-- **Fallback:** If Google returns 429 (quota exceeded), the app automatically falls back to the [Geoapify Places API](https://www.geoapify.com/places-api) when a Geoapify API key is configured.
-
-### Bar finder behaviour
-
-- No location is requested until the user clicks the button.
-- **Location caching:** Results are reused if the user hasn’t moved more than **250 m** since the last fetch, to avoid unnecessary API calls when reopening the modal.
-- Up to **20** places are fetched; **5** are shown initially with a **“Show more”** option to expand.
-- Place types map to emojis (e.g. wine bar → 🍷, night club → 💃, karaoke → 🎤, bar/pub → 🍺).
-- The feature is localized for all supported languages.
-
-### Configuration
-
-**Required (primary API):**
+You need Node.js 20 or newer.
 
 ```bash
-NEXT_PUBLIC_GOOGLE_PLACES_API_KEY=your_google_places_api_key_here
-```
-
-**Optional (fallback when Google quota is exceeded):**
-
-```bash
-NEXT_PUBLIC_GEOAPIFY_API_KEY=your_geoapify_api_key_here
-```
-
-Add these in your environment (e.g. Vercel project settings or `.env.local`).
-
-### Testing the bar finder
-
-To try the bar finder without waiting for Friday:
-
-- Visit **`/testing`** in the app.
-- The **Find bars** button and modal are always available there (subject to geolocation permission and a valid Google Places API key).
-
-## Development
-
-```bash
-# Install dependencies
 npm install
-
-# Run development server
-npm run dev
-
-# Run lint
-npm run lint
-
-# Run tests
-npm test
-
-# Run tests in watch mode
-npm run test:watch
-
-# Build for production
-npm run build
+cp .env.example .env.local   # optional, only for the bar finder
+npm run dev                  # http://localhost:3000
 ```
 
-## Tests
+| Command         | What it does                     |
+| --------------- | -------------------------------- |
+| `npm run dev`   | Development server               |
+| `npm test`      | Jest unit tests                  |
+| `npm run lint`  | ESLint                           |
+| `npm run build` | Production build                 |
 
-The project uses **Jest** with React Testing Library. Unit tests live next to the code they cover (e.g. `src/services/__tests__/timeEngine.test.ts`). Run the full suite with `npm test` or use `npm run test:watch` during development.
+Visit `/testing` to try the bar finder and the picture-in-picture window without waiting for Friday.
 
-## CI (Lint and Test)
+## Configuration
 
-A GitHub Actions workflow runs on every **push** and **pull request** to `main`:
+Both variables are optional and only used by the bar finder. See [.env.example](.env.example).
 
-| Job   | Command        | Description                    |
-|-------|----------------|--------------------------------|
-| Lint  | `npm run lint` | ESLint over the codebase      |
-| Test  | `npm test -- --ci` | Jest in CI mode (single run) |
+| Variable                            | Used for                                     |
+| ----------------------------------- | -------------------------------------------- |
+| `NEXT_PUBLIC_GOOGLE_PLACES_API_KEY` | Google Places API (New), `places:searchNearby` |
+| `NEXT_PUBLIC_GEOAPIFY_API_KEY`      | Geoapify Places, used when Google returns 429 |
 
-The workflow uses a reusable action (`.github/actions/setup-node`) that sets up Node.js 20 and runs `npm ci`. Both jobs must pass for the workflow to succeed.
+They are `NEXT_PUBLIC_` variables, so they end up in the browser. Restrict each key to your own
+domains in the provider's console.
 
-## Deployment
+## How it works
 
-This app is designed to be deployed on Vercel:
+- `src/services/timeEngine.ts` turns "now" into the hero title, the message and the countdown. It is pure and tested in `src/services/__tests__/`.
+- `GET /api/holidays?country=NO&locale=local` proxies Nager.Date for this year and next and caches the result.
+- `src/proxy.ts` sends `weekend.tollerud.no` to `/en` and keeps `helg.tollerud.no` on Norwegian.
+- Translations live in `src/locales/`. Add a key to `no.ts` first, since its shape is the `Translations` type.
 
-1. Push your repository to GitHub
-2. Import the project into Vercel
-3. Framework preset: Next.js
-4. Click Deploy
+## Tech
 
-Vercel will automatically:
-- Build the application
-- CDN cache static assets
-- Serve globally
-- Enable HTTPS
+Next.js (App Router), React, TypeScript, Tailwind CSS 4, Luxon, Jest. The UI is built on the
+Tollerud Theme (shadcn/ui components and tokens), copied into `src/components/ui`,
+`src/components/shared` and `src/app/globals.css`. Deployed on Vercel.
 
-## Time Logic
+## Contributing
 
-All time calculations are based on the **user's browser timezone** via Luxon.  
-If the browser timezone cannot be resolved for any reason, the app gracefully falls back to the environment default (`DateTime.now()`).
+Issues and pull requests are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md). To report a
+security problem, see [SECURITY.md](SECURITY.md).
 
-## License
+## License and brand
 
-MIT
+The code is released under the [MIT License](LICENSE).
+
+The MIT license covers the code only. The **Tollerud name, the Tollerud monogram (the "T" logo)
+and the domains `tollerud.no`, `helg.tollerud.no` and `weekend.tollerud.no` are not licensed**.
+If you run your own copy, please replace the logo in `src/components/shared/logo.tsx`
+and `src/app/icon.svg`, the Open Graph image in `public/og-image.png`, the domains in
+`src/app/layout.tsx` and `src/proxy.ts`, and the Buy Me a Coffee link in
+`src/components/SupportBeerWidget.tsx`.
+
+The fonts are licensed separately under the SIL Open Font License: Hanken Grotesk and JetBrains Mono
+(through `next/font`) and Departure Mono by Helena Zhang (`src/app/fonts/departure-mono.css`).
