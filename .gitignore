@@ -26,6 +26,10 @@ yarn-error.log*
 
 # local env files
 .env*.local
+.env
+
+# written by `next dev` (agentRules)
+/AGENTS.md
 
 # vercel
 .vercel
