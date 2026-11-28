@@ -1,4 +1,7 @@
 export const translations = {
+  site: {
+    name: 'Onko viikonloppu?',
+  },
   heroTitle: {
     holdOut: 'Kestä!',
     veryClose: 'Hyvin lähellä!',
@@ -37,6 +40,8 @@ export const translations = {
     theme: 'Teema',
     themeLight: 'Vaihda vaaleaan teemaan',
     themeDark: 'Vaihda tummaan teemaan',
+    light: 'Vaalea',
+    dark: 'Tumma',
   },
   weekendStart: {
     chooseTitle: 'Milloin viikonloppu alkaa?',
@@ -44,7 +49,6 @@ export const translations = {
   },
   footer: {
     tollerudProject: 'A Tollerud Project.',
-    allRightsReserved: 'All rights reserved.',
   },
   timeUnits: {
     time: 'tunti',
@@ -83,5 +87,12 @@ export const translations = {
   },
   support: {
     buyMeBeer: 'Haluatko tarjota minulle oluen? 🥹',
+    short: 'Tarjoa olut',
+  },
+  week: {
+    title: 'Viikko',
+    littleSaturday: 'Pikkulauantai',
+    weekend: 'Viikonloppu',
+    holiday: 'Vapaapäivä',
   },
 }

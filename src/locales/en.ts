@@ -1,4 +1,7 @@
 export const translations = {
+  site: {
+    name: 'Is it the weekend?',
+  },
   heroTitle: {
     holdOut: 'Hold out!',
     veryClose: 'Very Soon!',
@@ -37,6 +40,8 @@ export const translations = {
     theme: 'Theme',
     themeLight: 'Switch to light theme',
     themeDark: 'Switch to dark theme',
+    light: 'Light',
+    dark: 'Dark',
   },
   weekendStart: {
     chooseTitle: 'When does the weekend start?',
@@ -44,7 +49,6 @@ export const translations = {
   },
   footer: {
     tollerudProject: 'A Tollerud Project.',
-    allRightsReserved: 'All rights reserved.',
   },
   timeUnits: {
     time: 'hour',
@@ -83,5 +87,12 @@ export const translations = {
   },
   support: {
     buyMeBeer: 'Do you want to buy me a beer? 🥹',
+    short: 'Buy me a beer',
+  },
+  week: {
+    title: 'This week',
+    littleSaturday: 'Little Saturday',
+    weekend: 'Weekend',
+    holiday: 'Day off',
   },
 }

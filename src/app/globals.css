@@ -1,29 +1,237 @@
 @import "tailwindcss";
-@source "../../node_modules/@tollerud/footer/dist";
-@custom-variant dark (&:where(.dark, .dark *));
+@import "tw-animate-css";
+@import "./fonts/departure-mono.css";
 
+@custom-variant dark (&:is(.dark *));
+
+/*
+ * Tollerud theme: Infisical-inspired dark UI on shadcn/ui tokens.
+ *
+ * This file is the source of truth. `npm run build` turns it into the shadcn
+ * registry in public/r/. :root is the light palette and .dark the dark one
+ * (the original look); toggle it with the `dark` class on <html>.
+ */
 :root {
-  --foreground-rgb: 0, 0, 0;
-  --background-start-rgb: 214, 219, 220;
-  --background-end-rgb: 255, 255, 255;
+  --radius: 0.5rem;
+  --shadow-alpha: 0.08;
+
+  --background: #f7f7f5;
+  --foreground: #16171a;
+
+  --card: #ffffff;
+  --card-foreground: #16171a;
+  --popover: #ffffff;
+  --popover-foreground: #16171a;
+
+  --primary: #e0ed34;
+  --primary-foreground: #111214;
+  /* The lime accent used as text or an icon colour; darker on light so it stays readable. */
+  --primary-text: #5f6700;
+  --secondary: #eeeeec;
+  --secondary-foreground: #16171a;
+  --muted: #f0f0ee;
+  --muted-foreground: #62646b;
+  --accent: #ececea;
+  --accent-foreground: #16171a;
+
+  --destructive: #dc2626;
+  --success: #0e8a5a;
+  --warning: #b45309;
+  --info: #2563eb;
+
+  --border: #e2e2df;
+  --input: #d4d4d0;
+  --ring: #a8b300;
+
+  --sidebar: #f1f1ef;
+  --sidebar-foreground: #3f4147;
+  --sidebar-primary: #e0ed34;
+  --sidebar-primary-foreground: #111214;
+  --sidebar-accent: #e6e6e3;
+  --sidebar-accent-foreground: #16171a;
+  --sidebar-border: #e2e2df;
+  --sidebar-ring: #a8b300;
+
+  /* Charts: five hues that stay apart from each other. */
+  --chart-1: #b5c200;
+  --chart-2: #2563eb;
+  --chart-3: #0e8a5a;
+  --chart-4: #d97706;
+  --chart-5: #7c3aed;
+
+  /* Single-hue lime ramp for proportion bars (segment-bar). */
+  --ramp-1: #b5c200;
+  --ramp-2: #919b00;
+  --ramp-3: #6f7700;
+  --ramp-4: #565c00;
+  --ramp-5: #3e4300;
 }
 
-:root.dark {
-  --foreground-rgb: 255, 255, 255;
-  --background-start-rgb: 0, 0, 0;
-  --background-end-rgb: 0, 0, 0;
+.dark {
+  --shadow-alpha: 0.4;
+
+  --background: #111214;
+  --foreground: #e6e6e8;
+
+  --card: #17181b;
+  --card-foreground: #e6e6e8;
+  --popover: #1b1c1f;
+  --popover-foreground: #e6e6e8;
+
+  --primary: #e0ed34;
+  --primary-foreground: #111214;
+  --primary-text: #e0ed34;
+  --secondary: #222327;
+  --secondary-foreground: #e6e6e8;
+  --muted: #1d1e21;
+  --muted-foreground: #8e9097;
+  --accent: #232428;
+  --accent-foreground: #f4f4f5;
+
+  --destructive: #f05252;
+  --success: #3ecf8e;
+  --warning: #f5a524;
+  --info: #5b9cf6;
+
+  --border: #2a2b30;
+  --input: #2f3035;
+  --ring: #e0ed34;
+
+  --sidebar: #141517;
+  --sidebar-foreground: #b4b6bc;
+  --sidebar-primary: #e0ed34;
+  --sidebar-primary-foreground: #111214;
+  --sidebar-accent: #1f2023;
+  --sidebar-accent-foreground: #f4f4f5;
+  --sidebar-border: #232428;
+  --sidebar-ring: #e0ed34;
+
+  --chart-1: #e0ed34;
+  --chart-2: #5b9cf6;
+  --chart-3: #3ecf8e;
+  --chart-4: #f5a524;
+  --chart-5: #a78bfa;
+
+  --ramp-1: #e0ed34;
+  --ramp-2: #b6c22a;
+  --ramp-3: #8c9620;
+  --ramp-4: #636a17;
+  --ramp-5: #4a4f12;
 }
 
-body {
-  color: rgb(var(--foreground-rgb));
-  background: linear-gradient(
-      to bottom,
-      transparent,
-      rgb(var(--background-end-rgb))
-    )
-    rgb(var(--background-start-rgb));
+@theme inline {
+  /* --font-sans and --font-mono come from the Hanken Grotesk and JetBrains Mono font items. */
+  --font-heading: var(--font-sans);
+  --font-label: "Departure Mono", var(--font-mono), ui-monospace, monospace;
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary-text: var(--primary-text);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-info: var(--info);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --radius-2xl: calc(var(--radius) + 8px);
+  --radius-3xl: calc(var(--radius) + 12px);
+  --radius-4xl: calc(var(--radius) + 16px);
+
+  --shadow-2xs: 0 1px 1px 0 rgb(0 0 0 / calc(var(--shadow-alpha) * 0.5));
+  --shadow-xs: 0 1px 2px 0 rgb(0 0 0 / calc(var(--shadow-alpha) * 0.7));
+  --shadow-sm: 0 1px 3px 0 rgb(0 0 0 / var(--shadow-alpha)), 0 1px 2px -1px rgb(0 0 0 / var(--shadow-alpha));
+  --shadow-md: 0 4px 6px -1px rgb(0 0 0 / var(--shadow-alpha)), 0 2px 4px -2px rgb(0 0 0 / var(--shadow-alpha));
+  --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / var(--shadow-alpha)), 0 4px 6px -4px rgb(0 0 0 / var(--shadow-alpha));
+  --shadow-xl: 0 20px 25px -5px rgb(0 0 0 / var(--shadow-alpha)), 0 8px 10px -6px rgb(0 0 0 / var(--shadow-alpha));
+  --shadow-2xl: 0 25px 50px -12px rgb(0 0 0 / calc(var(--shadow-alpha) * 2.5));
 }
 
+/*
+ * Departure Mono is a pixel font drawn on an 11px grid (550 upm, 50 units per
+ * pixel), so it is only crisp at multiples of 11px with whole-pixel line
+ * height and no fractional letter-spacing. Use `eyebrow` for short uppercase
+ * labels: section eyebrows, status chips and table headers.
+ */
+@utility eyebrow {
+  font-family: var(--font-label);
+  font-size: 11px;
+  line-height: 14px;
+  font-weight: 400;
+  letter-spacing: 0;
+  text-transform: uppercase;
+  font-synthesis: none;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    color-scheme: light;
+  }
+  html.dark {
+    color-scheme: dark;
+  }
+  html,
+  body {
+    overflow-x: clip;
+  }
+  body {
+    @apply bg-background font-sans text-foreground antialiased;
+  }
+  h1,
+  h2,
+  h3,
+  h4 {
+    @apply font-heading tracking-tight;
+  }
+  ::selection {
+    @apply bg-primary/25 text-foreground;
+  }
+}
+
+
+/* Weekend days in the week strip: a quiet lime hatch, so the goal reads in both themes. */
+.weekend-stripes {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    color-mix(in oklab, var(--primary) 22%, transparent) 0 3px,
+    transparent 3px 7px
+  );
+}
+
+/* The hidden "Buy me a beer" glass fill. */
 @keyframes beer-fill-scale {
   0% {
     transform: scaleY(0.24);

@@ -1,4 +1,7 @@
 export const translations = {
+  site: {
+    name: 'Er komin helgi?',
+  },
   heroTitle: {
     holdOut: 'Haltu út!',
     veryClose: 'Mjög nálægt!',
@@ -37,6 +40,8 @@ export const translations = {
     theme: 'Þema',
     themeLight: 'Skipta yfir í ljóst þema',
     themeDark: 'Skipta yfir í dökkt þema',
+    light: 'Ljóst',
+    dark: 'Dökkt',
   },
   weekendStart: {
     chooseTitle: 'Hvenær byrjar helgin?',
@@ -44,7 +49,6 @@ export const translations = {
   },
   footer: {
     tollerudProject: 'A Tollerud Project.',
-    allRightsReserved: 'All rights reserved.',
   },
   timeUnits: {
     time: 'klukkustund',
@@ -83,5 +87,12 @@ export const translations = {
   },
   support: {
     buyMeBeer: 'Viltu bjóða mér bjór? 🥹',
+    short: 'Gefðu mér bjór',
+  },
+  week: {
+    title: 'Vikan',
+    littleSaturday: 'Litli laugardagur',
+    weekend: 'Helgi',
+    holiday: 'Frídagur',
   },
 }

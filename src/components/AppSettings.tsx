@@ -1,10 +1,15 @@
 'use client'
 
-import { useMemo, useState } from 'react'
+import { useMemo, type ReactNode } from 'react'
+import { Moon, Settings2, Sun } from 'lucide-react'
 
+import { Button } from '@/components/ui/button'
+import { Sheet, SheetBody, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet'
+import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import { useLanguage } from '@/contexts/LanguageContext'
-import type { AppLanguage } from '@/lib/languageCountry'
 import { HOLIDAY_COUNTRY_OPTIONS, type HolidayCountryCode } from '@/lib/holidayRegions'
+import { intlLocale } from '@/lib/intlLocale'
+import { cn } from '@/lib/utils'
 import {
   formatWeekendStartTime,
   WEEKEND_START_HOUR_OPTIONS,
@@ -21,37 +26,38 @@ const languages = [
   { code: 'fi' as const, flag: '🇫🇮', name: 'Suomi' },
 ]
 
-function intlLocale(language: AppLanguage): string {
-  switch (language) {
-    case 'no':
-      return 'nb-NO'
-    case 'sv':
-      return 'sv-SE'
-    case 'da':
-      return 'da-DK'
-    case 'fi':
-      return 'fi-FI'
-    case 'is':
-      return 'is-IS'
-    default:
-      return 'en-GB'
-  }
+function Section({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <section className="flex flex-col gap-3">
+      <h3 className="eyebrow text-muted-foreground">{label}</h3>
+      {children}
+    </section>
+  )
 }
 
-function sectionTitleClassName() {
-  return 'px-4 py-2 text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400 border-b dark:border-gray-700'
-}
-
-function optionButtonClassName(selected: boolean) {
-  return `w-full text-left px-4 py-2.5 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors text-sm dark:text-gray-200 text-gray-900 ${
-    selected ? 'bg-gray-100 dark:bg-gray-700 font-semibold' : ''
-  }`
+/** A grid of choices where the picked one is lime, like a segmented control that wraps. */
+function Choice({ selected, onClick, children }: { selected: boolean; onClick: () => void; children: ReactNode }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-pressed={selected}
+      className={cn(
+        'flex h-9 cursor-pointer items-center gap-2 rounded-md border px-3 text-sm transition-colors outline-none focus-visible:ring-[3px] focus-visible:ring-ring/40',
+        selected
+          ? 'border-primary bg-primary font-medium text-primary-foreground'
+          : 'bg-card text-foreground hover:border-muted-foreground/40 hover:bg-accent',
+      )}
+    >
+      {children}
+    </button>
+  )
 }
 
 interface AppSettingsProps {
   t: Translations
   isDark: boolean
-  onThemeToggle: () => void
+  onThemeChange: (dark: boolean) => void
   weekendStartHour: WeekendStartHour
   setWeekendStartHour: (hour: WeekendStartHour) => void
   regionOverride: HolidayCountryCode | null
@@ -61,14 +67,13 @@ interface AppSettingsProps {
 export default function AppSettings({
   t,
   isDark,
-  onThemeToggle,
+  onThemeChange,
   weekendStartHour,
   setWeekendStartHour,
   regionOverride,
   setRegionOverride,
 }: AppSettingsProps) {
   const { language, setLanguage } = useLanguage()
-  const [isOpen, setIsOpen] = useState(false)
 
   const regionNames = useMemo(() => {
     try {
@@ -79,91 +84,71 @@ export default function AppSettings({
   }, [language])
 
   return (
-    <div className="relative">
-      <button
-        type="button"
-        onClick={() => setIsOpen(!isOpen)}
-        className="p-3 rounded-full dark:bg-gray-800 bg-gray-200 dark:text-white text-gray-900 hover:opacity-80 transition-opacity text-lg"
-        aria-label={t.settings.chooseTitle}
-        aria-expanded={isOpen}
-      >
-        ⚙️
-      </button>
+    <Sheet>
+      <SheetTrigger asChild>
+        <Button variant="ghost" size="icon" aria-label={t.settings.chooseTitle} title={t.settings.chooseTitle}>
+          <Settings2 className="size-5" />
+        </Button>
+      </SheetTrigger>
+      <SheetContent className="w-full gap-0 sm:max-w-sm" closeLabel={t.bars.close}>
+        <SheetHeader>
+          <SheetTitle>{t.settings.chooseTitle}</SheetTitle>
+          <SheetDescription className="sr-only">{t.site.name}</SheetDescription>
+        </SheetHeader>
+        <SheetBody className="flex flex-col gap-8">
+          <Section label={`${t.weekendStart.fridayLabel} · ${t.weekendStart.chooseTitle}`}>
+            <div className="grid grid-cols-3 gap-2">
+              {WEEKEND_START_HOUR_OPTIONS.map((hour) => (
+                <Choice key={hour} selected={weekendStartHour === hour} onClick={() => setWeekendStartHour(hour)}>
+                  <span className="w-full text-center font-mono tabular-nums">{formatWeekendStartTime(hour)}</span>
+                </Choice>
+              ))}
+            </div>
+          </Section>
 
-      {isOpen && (
-        <>
-          <div className="fixed inset-0 z-10" onClick={() => setIsOpen(false)} aria-hidden />
-          <div className="absolute right-0 bottom-full mb-2 w-72 max-h-[min(70vh,32rem)] overflow-y-auto bg-white dark:bg-gray-800 rounded-lg shadow-lg z-20 border dark:border-gray-700">
-            <p className={sectionTitleClassName()}>{t.settings.chooseTitle}</p>
+          <Section label={t.languageSelector.chooseTitle}>
+            <div className="grid grid-cols-2 gap-2">
+              {languages.map((lang) => (
+                <Choice key={lang.code} selected={language === lang.code} onClick={() => setLanguage(lang.code)}>
+                  <span aria-hidden>{lang.flag}</span>
+                  {lang.name}
+                </Choice>
+              ))}
+            </div>
+          </Section>
 
-            <p className="px-4 pt-3 pb-1 text-xs text-gray-500 dark:text-gray-400">
-              {t.weekendStart.fridayLabel} · {t.weekendStart.chooseTitle}
-            </p>
-            {WEEKEND_START_HOUR_OPTIONS.map((hour) => (
-              <button
-                key={hour}
-                type="button"
-                onClick={() => setWeekendStartHour(hour)}
-                className={optionButtonClassName(weekendStartHour === hour)}
-              >
-                {formatWeekendStartTime(hour)}
-              </button>
-            ))}
+          <Section label={t.holidayRegion.chooseTitle}>
+            <div className="grid grid-cols-2 gap-2">
+              <Choice selected={regionOverride === null} onClick={() => setRegionOverride(null)}>
+                <span aria-hidden>🌍</span>
+                <span className="truncate">{t.holidayRegion.sameAsLanguage}</span>
+              </Choice>
+              {HOLIDAY_COUNTRY_OPTIONS.map(({ code, flag }) => (
+                <Choice key={code} selected={regionOverride === code} onClick={() => setRegionOverride(code)}>
+                  <span aria-hidden>{flag}</span>
+                  <span className="truncate">{regionNames.of(code) ?? code}</span>
+                </Choice>
+              ))}
+            </div>
+          </Section>
 
-            <p className={`${sectionTitleClassName()} border-t mt-1`}>{t.languageSelector.chooseTitle}</p>
-            {languages.map((lang) => (
-              <button
-                key={lang.code}
-                type="button"
-                onClick={() => setLanguage(lang.code)}
-                className={`${optionButtonClassName(language === lang.code)} flex items-center gap-2`}
-              >
-                <span className="text-xl" aria-hidden>
-                  {lang.flag}
-                </span>
-                <span>{lang.name}</span>
-              </button>
-            ))}
-
-            <p className={`${sectionTitleClassName()} border-t`}>{t.holidayRegion.chooseTitle}</p>
-            <button
-              type="button"
-              onClick={() => setRegionOverride(null)}
-              className={`${optionButtonClassName(regionOverride === null)} flex items-center gap-2`}
+          <Section label={t.settings.theme}>
+            <ToggleGroup
+              value={isDark ? 'dark' : 'light'}
+              onValueChange={(v) => onThemeChange(v === 'dark')}
+              className="w-full"
+              aria-label={t.settings.theme}
             >
-              <span className="text-xl" aria-hidden>
-                🌍
-              </span>
-              <span>{t.holidayRegion.sameAsLanguage}</span>
-            </button>
-            {HOLIDAY_COUNTRY_OPTIONS.map(({ code, flag }) => (
-              <button
-                key={code}
-                type="button"
-                onClick={() => setRegionOverride(code)}
-                className={`${optionButtonClassName(regionOverride === code)} flex items-center gap-2`}
-              >
-                <span className="text-xl" aria-hidden>
-                  {flag}
-                </span>
-                <span>{regionNames.of(code) ?? code}</span>
-              </button>
-            ))}
-
-            <p className={`${sectionTitleClassName()} border-t`}>{t.settings.theme}</p>
-            <button
-              type="button"
-              onClick={onThemeToggle}
-              className={`${optionButtonClassName(false)} flex items-center gap-2`}
-            >
-              <span className="text-xl" aria-hidden>
-                {isDark ? '☀️' : '🌙'}
-              </span>
-              <span>{isDark ? t.settings.themeLight : t.settings.themeDark}</span>
-            </button>
-          </div>
-        </>
-      )}
-    </div>
+              <ToggleGroupItem value="light" className="flex-1">
+                <Sun /> {t.settings.light}
+              </ToggleGroupItem>
+              <ToggleGroupItem value="dark" className="flex-1">
+                <Moon /> {t.settings.dark}
+              </ToggleGroupItem>
+            </ToggleGroup>
+          </Section>
+        </SheetBody>
+      </SheetContent>
+    </Sheet>
   )
 }
