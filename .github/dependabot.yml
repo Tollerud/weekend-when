@@ -13,3 +13,7 @@ updates:
     open-pull-requests-limit: 10
     commit-message:
       prefix: "deps"
+    ignore:
+      # eslint-config-next's bundled plugins only allow eslint 9; drop this once they allow 10.
+      - dependency-name: "eslint"
+        update-types: ["version-update:semver-major"]
