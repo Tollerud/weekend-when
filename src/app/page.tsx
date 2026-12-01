@@ -19,6 +19,7 @@ import BeerBottlesIcon from '@/components/BeerBottlesIcon'
 import BarFinder from '@/components/BarFinder'
 import { Logo } from '@/components/shared/logo'
 import { Button } from '@/components/ui/button'
+import { adoptPageStyles, setMiniWindowDark } from '@/lib/pipTheme'
 
 function getBrowserDateTime(): DateTime {
   // Try to use the browser's reported timezone; fall back to environment default
@@ -91,7 +92,7 @@ export default function Home() {
     const countdownText = appState.fridayMessage?.trim() || appState.message
     const title = appState.heroTitle
 
-    doc.body.className = isDarkTheme ? 'theme-dark' : 'theme-light'
+    setMiniWindowDark(miniWindow, isDarkTheme)
 
     const titleEl = doc.getElementById('mini-title')
     const countdownEl = doc.getElementById('mini-countdown')
@@ -134,33 +135,27 @@ export default function Home() {
       miniWindowRef.current = miniWindow
       setIsMiniWindowOpen(true)
 
-      miniWindow.document.head.innerHTML = `
-        <style>
-          :root { color-scheme: light dark; }
-          body {
-            margin: 0;
-            font-family: "Hanken Grotesk", system-ui, sans-serif;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            height: 100vh;
-            transition: background 200ms ease, color 200ms ease;
-          }
-          /* Tollerud Theme colours (background, foreground, lime accent). */
-          body.theme-light { background: #f7f7f5; color: #16171a; --accent: #5f6700; }
-          body.theme-dark { background: #111214; color: #e6e6e8; --accent: #e0ed34; }
-          .wrap { text-align: left; padding: 20px; width: 100%; box-sizing: border-box; }
-          .title { font-size: 0.8rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--accent); margin-bottom: 10px; }
-          .countdown { font-size: 1.6rem; font-weight: 600; letter-spacing: -0.02em; line-height: 1.15; }
-          #mini-confetti {
-            position: fixed;
-            inset: 0;
-            pointer-events: none;
-            width: 100%;
-            height: 100%;
-          }
-        </style>
+      adoptPageStyles(miniWindow)
+      const style = miniWindow.document.createElement('style')
+      // Colours and fonts come from the Theme tokens copied in above.
+      style.textContent = `
+        body {
+          margin: 0;
+          font-family: var(--font-sans), system-ui, sans-serif;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          height: 100vh;
+          background: var(--background);
+          color: var(--foreground);
+          transition: background 200ms ease, color 200ms ease;
+        }
+        .wrap { text-align: left; padding: 20px; width: 100%; box-sizing: border-box; }
+        .title { font-size: 0.8rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--primary-text); margin-bottom: 10px; }
+        .countdown { font-size: 1.6rem; font-weight: 600; letter-spacing: -0.02em; line-height: 1.15; }
+        #mini-confetti { position: fixed; inset: 0; pointer-events: none; width: 100%; height: 100%; }
       `
+      miniWindow.document.head.appendChild(style)
 
       miniWindow.document.body.innerHTML = `
         <canvas id="mini-confetti"></canvas>

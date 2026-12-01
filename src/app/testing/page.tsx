@@ -14,6 +14,7 @@ import MessageDisplay from '@/components/MessageDisplay'
 import FridayCountdown from '@/components/FridayCountdown'
 import BeerBottlesIcon from '@/components/BeerBottlesIcon'
 import BarFinder from '@/components/BarFinder'
+import { adoptPageStyles, setMiniWindowDark } from '@/lib/pipTheme'
 
 const CONFETTI_EMOJIS = ['🍺', '🍾', '🥂', '🍹', '🍻', '🎉']
 
@@ -138,7 +139,7 @@ export default function TestingPage() {
     if (!miniWindow || miniWindow.closed) return
 
     const doc = miniWindow.document
-    doc.body.className = isDark ? 'theme-dark' : 'theme-light'
+    setMiniWindowDark(miniWindow, isDark)
     const titleEl = doc.getElementById('mini-title')
     const countdownEl = doc.getElementById('mini-countdown')
     if (titleEl) titleEl.textContent = appState.heroTitle
@@ -154,25 +155,27 @@ export default function TestingPage() {
       miniWindowRef.current = miniWindow
       setIsMiniWindowOpen(true)
 
-      miniWindow.document.head.innerHTML = `
-        <style>
-          :root { color-scheme: light dark; }
-          body {
-            margin: 0;
-            font-family: Inter, system-ui, sans-serif;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            height: 100vh;
-          }
-          body.theme-light { background: #f8fafc; color: #111827; }
-          body.theme-dark { background: #111827; color: #f9fafb; }
-          .wrap { text-align: center; padding: 16px; }
-          .title { font-size: 1.25rem; font-weight: 700; margin-bottom: 12px; }
-          .countdown { font-size: 1.65rem; font-weight: 800; line-height: 1.2; }
-          #mini-confetti { position: fixed; inset: 0; pointer-events: none; width: 100%; height: 100%; }
-        </style>
+      adoptPageStyles(miniWindow)
+      const style = miniWindow.document.createElement('style')
+      // Colours and fonts come from the Theme tokens copied in above.
+      style.textContent = `
+        body {
+          margin: 0;
+          font-family: var(--font-sans), system-ui, sans-serif;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          height: 100vh;
+          background: var(--background);
+          color: var(--foreground);
+          transition: background 200ms ease, color 200ms ease;
+        }
+        .wrap { text-align: left; padding: 20px; width: 100%; box-sizing: border-box; }
+        .title { font-size: 0.8rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--primary-text); margin-bottom: 10px; }
+        .countdown { font-size: 1.6rem; font-weight: 600; letter-spacing: -0.02em; line-height: 1.15; }
+        #mini-confetti { position: fixed; inset: 0; pointer-events: none; width: 100%; height: 100%; }
       `
+      miniWindow.document.head.appendChild(style)
 
       miniWindow.document.body.innerHTML = `
         <canvas id="mini-confetti"></canvas>
@@ -359,7 +362,7 @@ export default function TestingPage() {
         
         {/* App Content */}
         <div className="flex justify-center mb-4">
-          <BeerBottlesIcon className="w-24 h-24 text-black dark:text-[#ffff00]" style={{ width: '6rem', height: '6rem' }} />
+          <BeerBottlesIcon className="w-24 h-24 text-primary-text" style={{ width: '6rem', height: '6rem' }} />
         </div>
         <HeroTitle title={state.heroTitle} />
         <MessageDisplay message={state.message} />
